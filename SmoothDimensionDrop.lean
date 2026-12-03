@@ -1,0 +1,29 @@
+module
+
+public import SmoothDimensionDrop.Defs
+public import SmoothDimensionDrop.Vocab
+public import SmoothDimensionDrop.Words
+public import SmoothDimensionDrop.Attractor
+public import SmoothDimensionDrop.Bump
+public import SmoothDimensionDrop.Gaps
+public import SmoothDimensionDrop.BoxDim
+public import SmoothDimensionDrop.Implicit
+public import SmoothDimensionDrop.Main
+public import SmoothDimensionDrop.PressureFunction
+public import SmoothDimensionDrop.RepeatedWordPressure
+public import SmoothDimensionDrop.StrongSeparation
+public import SmoothDimensionDrop.BumpDefs
+public import SmoothDimensionDrop.BumpStep
+public import SmoothDimensionDrop.BumpLimit
+public import SmoothDimensionDrop.SparseCover
+public import SmoothDimensionDrop.PositiveMeasureDefs
+public import SmoothDimensionDrop.MeasurePacking
+public import SmoothDimensionDrop.CloseWords
+public import SmoothDimensionDrop.NearIdentityChains
+public import SmoothDimensionDrop.PositiveMeasure
+public import SmoothDimensionDrop.SelfConformalExtension
+public import SmoothDimensionDrop.ApproximateDimension
+public import SmoothDimensionDrop.PrescribedExistence
+public import SmoothDimensionDrop.Reindex
+
+@[expose] public section
