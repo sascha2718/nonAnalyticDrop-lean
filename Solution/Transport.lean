@@ -1,11 +1,10 @@
 module
 
-public import Solution.Definitions
 public import SmoothDimensionDrop.Defs
+public import Solution.Definitions
 
 @[expose] public section
 
-open scoped ENNReal NNReal
 
 namespace Solution
 

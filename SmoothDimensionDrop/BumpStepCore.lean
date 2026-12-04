@@ -1,27 +1,26 @@
 module
 
-public import SmoothDimensionDrop.BumpStepStab
 public import SmoothDimensionDrop.Bump
-public import SmoothDimensionDrop.Words
-public import SmoothDimensionDrop.Attractor
+public import SmoothDimensionDrop.BumpStepUniform
+public import Mathlib.Data.Set.Finite.List
 
 @[expose] public section
 
 /-!
 # Separating two words by one bump
 
-The bump step in its reduced form: the two words are `a_j u'` and `w₁`, where
-`w₁` does not begin with `a_j`, and their maps agree on `K'`. A point `x ∈ K' ∩ (0,1)`
-avoids finitely many exceptional points, and a bump added to the copy `a_j` near
-`y = f_{u'}(x)` separates the two words at `x` without creating short returns of its support.
+After cancelling a common prefix, the two words are `a_j u'` and `d w'` with `d ≠ a_j`, and
+their maps agree on `K'`. A point `x ∈ K'` avoids finitely many exceptional points, and a bump
+added to the copy `a_j` near `y = f_{u'}(x)` separates the two words at `x` without creating
+short returns of its support. Below the threshold, a separation of two words at a point and
+finitely many non-return conditions for a compact set persist under uniformly small changes of
+the perturbation.
 -/
 
 namespace SmoothDimensionDrop.BumpStepCore
 
-open Set Filter Topology BumpStepWords BumpStepUniform Bumps
+open Set Topology IntervalGeometry BumpStepWords BumpStepUniform Bumps
 open scoped ContDiff
-
-section Generic
 
 variable {κ : Type*} {F : κ → ℝ → ℝ} {c : ℝ}
 
@@ -29,380 +28,217 @@ theorem wordMap_split (s t : List κ) (l : κ) (x : ℝ) :
     wordMap F (s ++ l :: t) x = wordMap F s (F l (wordMap F t x)) := by
   rw [wordMap_append]; rfl
 
-theorem mem_tails_of_eq {u s t : List κ} {l : κ} (h : u = s ++ l :: t) : t ∈ u.tails := by
-  rw [List.mem_tails]
-  exact ⟨s ++ [l], by simp [h]⟩
-
-/-- Choice of the point `x`: it lies in `K' ∩ (0,1)`, the letter `l` is never applied at
-`y = f_{u'}(x)` along the evaluation of `u'` or `w₁`, and no nonempty word shorter than `N`
-fixes `y`. -/
+/-- Choice of the point `x ∈ K'` and the radius `r`: with `y = f_{u'}(x)`, the interval
+`[y - r, y + r]` lies in `(0,1)`, the letter `l` is applied at distance more than `4 r` from `y`
+along the evaluation of `u'` and of `d w'`, and nonempty words shorter than `N` move `y` by more
+than `4 r`. -/
 theorem exists_good_point [Finite κ] (hn : NiceSys F c) {K' : Set ℝ} (hKI : K' ⊆ I)
-    (hinf : K'.Infinite) {l : κ} {u' w₁ : List κ} (hw₁ : ∀ s t, w₁ = s ++ l :: t → s ≠ [])
-    (heq : ∀ x ∈ K', wordMap F (l :: u') x = wordMap F w₁ x) (N : ℕ) :
-    ∃ x ∈ K', x ∈ Ioo (0 : ℝ) 1 ∧
-      (∀ s t, u' = s ++ l :: t → wordMap F t x ≠ wordMap F u' x) ∧
-      (∀ s t, w₁ = s ++ l :: t → wordMap F t x ≠ wordMap F u' x) ∧
+    (hinf : K'.Infinite) {l d : κ} (hd : d ≠ l) {u' w' : List κ}
+    (heq : ∀ x ∈ K', wordMap F (l :: u') x = wordMap F (d :: w') x) {τ : ℝ} (hτ : 0 < τ)
+    (N : ℕ) :
+    ∃ x ∈ K', ∃ r > 0, 0 < wordMap F u' x - r ∧ wordMap F u' x + r < 1 ∧ 2 * r ≤ τ ∧
+      (∀ s t, u' = s ++ l :: t → 4 * r < |wordMap F t x - wordMap F u' x|) ∧
+      (∀ s t, d :: w' = s ++ l :: t → 4 * r < |wordMap F t x - wordMap F u' x|) ∧
       ∀ h : List κ, h ≠ [] → h.length < N →
-        wordMap F h (wordMap F u' x) ≠ wordMap F u' x := by
-  set B₁ := ⋃ t ∈ {t | t ∈ u'.tails},
-    {x | x ∈ I ∧ (∃ s, u' = s ++ l :: t) ∧ wordMap F t x = wordMap F u' x}
-  set B₂ := ⋃ t ∈ {t | t ∈ w₁.tails},
-    {x | x ∈ K' ∧ (∃ s, w₁ = s ++ l :: t) ∧ wordMap F t x = wordMap F u' x}
-  set B₃ := ⋃ h ∈ {h : List κ | h.length < N},
-    {x | x ∈ I ∧ h ≠ [] ∧ wordMap F h (wordMap F u' x) = wordMap F u' x}
-  have hB₁ : B₁.Finite := (List.finite_toSet _).biUnion fun t _ => Set.Subsingleton.finite (by
-    rintro x₁ ⟨hx₁, ⟨s, hs⟩, he₁⟩ x₂ ⟨hx₂, -, he₂⟩
-    have hfix : ∀ x, wordMap F t x = wordMap F u' x →
-        wordMap F (s ++ [l]) (wordMap F t x) = wordMap F t x := fun x hx => by
-      rw [wordMap_append]
-      calc (wordMap F s ∘ wordMap F [l]) (wordMap F t x) = wordMap F (s ++ l :: t) x := by
-            rw [wordMap_split]; rfl
-        _ = wordMap F t x := by rw [← hs, hx]
-    have hsl : s ++ [l] ≠ [] := by simp
-    exact hn.word_injOn t hx₁ hx₂ (hn.word_fixed_unique hsl (hn.word_mapsTo t hx₁)
-      (hn.word_mapsTo t hx₂) (hfix x₁ he₁) (hfix x₂ he₂)))
-  have hB₂ : B₂.Finite := (List.finite_toSet _).biUnion fun t _ => Set.Subsingleton.finite (by
-    rintro x₁ ⟨hx₁, ⟨s, hs⟩, he₁⟩ x₂ ⟨hx₂, -, he₂⟩
-    have hfix : ∀ x ∈ K', wordMap F t x = wordMap F u' x →
-        wordMap F s (wordMap F w₁ x) = wordMap F w₁ x := fun x hxK hx => by
-      calc wordMap F s (wordMap F w₁ x) = wordMap F s (wordMap F (l :: u') x) := by
-            rw [heq x hxK]
-        _ = wordMap F s (F l (wordMap F t x)) := by rw [hx]; rfl
-        _ = wordMap F w₁ x := by rw [hs, wordMap_split]
-    have hx₁I := hKI hx₁
-    have hx₂I := hKI hx₂
-    exact hn.word_injOn w₁ hx₁I hx₂I (hn.word_fixed_unique (hw₁ s t hs)
-      (hn.word_mapsTo w₁ hx₁I) (hn.word_mapsTo w₁ hx₂I) (hfix x₁ hx₁ he₁) (hfix x₂ hx₂ he₂)))
-  have hB₃ : B₃.Finite := (List.finite_length_lt _ N).biUnion fun h _ =>
-    Set.Subsingleton.finite (by
-      rintro x₁ ⟨hx₁, hh, he₁⟩ x₂ ⟨hx₂, -, he₂⟩
-      exact hn.word_injOn u' hx₁ hx₂ (hn.word_fixed_unique hh (hn.word_mapsTo u' hx₁)
-        (hn.word_mapsTo u' hx₂) he₁ he₂))
-  have hinf' : (K' ∩ Ioo 0 1).Infinite := by
-    refine (hinf.sdiff ((Set.finite_singleton (1 : ℝ)).insert 0)).mono ?_
-    rintro x ⟨hxK, hx01⟩
-    have hx := hKI hxK
-    refine ⟨hxK, lt_of_le_of_ne hx.1 ?_, lt_of_le_of_ne hx.2 ?_⟩
-    · rintro rfl; exact hx01 (by simp)
-    · rintro rfl; exact hx01 (by simp)
-  obtain ⟨x, ⟨hxK, hx01⟩, hxB⟩ := (hinf'.sdiff ((hB₁.union hB₂).union hB₃)).nonempty
+        4 * r < |wordMap F h (wordMap F u' x) - wordMap F u' x| := by
+  set M := N + u'.length + w'.length + 2 with hM
+  set P := ⋃ g ∈ {g : List κ | g.length < M}, {z | z ∈ I ∧ g ≠ [] ∧ wordMap F g z = z}
+  have hP : P.Finite := (List.finite_length_lt κ M).biUnion fun g _ =>
+    Set.Subsingleton.finite fun z₁ h₁ z₂ h₂ =>
+      hn.word_fixed_unique h₁.2.1 h₁.1 h₂.1 h₁.2.2 h₂.2.2
+  have hfin (w : List κ) {S : Set ℝ} (hS : S.Finite) : {x | x ∈ I ∧ wordMap F w x ∈ S}.Finite :=
+    (hS.subset (image_subset_iff.2 fun x hx => hx.2)).of_finite_image
+      ((hn.word_injOn w).mono fun x hx => hx.1)
+  obtain ⟨x, hxK, hxB⟩ :=
+    (hinf.sdiff ((hfin u' ((hP.insert 1).insert 0)).union (hfin (d :: w') hP))).nonempty
   have hxI := hKI hxK
-  refine ⟨x, hxK, hx01, fun s t hs he => hxB ?_, fun s t hs he => hxB ?_,
-    fun h hh hN he => hxB ?_⟩
-  · exact Or.inl (Or.inl (mem_biUnion (mem_tails_of_eq hs) ⟨hxI, ⟨s, hs⟩, he⟩))
-  · exact Or.inl (Or.inr (mem_biUnion (mem_tails_of_eq hs) ⟨hxK, ⟨s, hs⟩, he⟩))
-  · exact Or.inr (mem_biUnion (s := {h : List κ | h.length < N}) hN ⟨hxI, hh, he⟩)
-
-/-- Choice of the radius of the bump. -/
-theorem exists_radius [Finite κ] {l : κ} {u' w₁ : List κ} {x y τ : ℝ}
-    (hy : y ∈ Ioo (0 : ℝ) 1) (hτ : 0 < τ) (N : ℕ)
-    (h1 : ∀ s t, u' = s ++ l :: t → wordMap F t x ≠ y)
-    (h2 : ∀ s t, w₁ = s ++ l :: t → wordMap F t x ≠ y)
-    (h3 : ∀ h : List κ, h ≠ [] → h.length < N → wordMap F h y ≠ y) :
-    ∃ r > 0, 0 < y - r ∧ y + r < 1 ∧ 2 * r ≤ τ ∧
-      (∀ s t, u' = s ++ l :: t → r < |wordMap F t x - y|) ∧
-      (∀ s t, w₁ = s ++ l :: t → r < |wordMap F t x - y|) ∧
-      ∀ h : List κ, h ≠ [] → h.length < N → 4 * r < |wordMap F h y - y| := by
-  apply exists_pos_of_eventually
-  have tails_ev : ∀ w : List κ, (∀ s t, w = s ++ l :: t → wordMap F t x ≠ y) →
-      ∀ᶠ r in 𝓝[>] (0 : ℝ), ∀ t ∈ {t : List κ | t ∈ w.tails},
-        (∃ s, w = s ++ l :: t) → r < |wordMap F t x - y| := by
-    intro w hw
-    refine ((List.finite_toSet _).eventually_all).2 fun t _ => ?_
-    by_cases hst : ∃ s, w = s ++ l :: t
-    · obtain ⟨s, hs⟩ := hst
-      filter_upwards [eventually_lt (abs_pos.2 (sub_ne_zero.2 (hw s t hs)))] with r hr _
-        using hr
-    · exact Eventually.of_forall fun r h => absurd h hst
-  have e3 : ∀ᶠ r in 𝓝[>] (0 : ℝ), ∀ h ∈ {h : List κ | h.length < N}, h ≠ [] →
-      4 * r < |wordMap F h y - y| := by
-    refine ((List.finite_length_lt _ N).eventually_all).2 fun h hh => ?_
-    by_cases hh0 : h = []
-    · exact Eventually.of_forall fun r h' => absurd hh0 h'
-    · filter_upwards [eventually_lt (div_pos (abs_pos.2 (sub_ne_zero.2 (h3 h hh0 hh)))
-        (by norm_num : (0 : ℝ) < 4))] with r hr _
+  set y := wordMap F u' x
+  have hyI : y ∈ I := mapsTo_wordMap hn.mapsTo u' hxI
+  have hyP (g : List κ) (hg : g ≠ []) (hgM : g.length < M) : wordMap F g y ≠ y := fun he =>
+    hxB (Or.inl ⟨hxI, Or.inr (Or.inr (mem_biUnion hgM ⟨hyI, hg, he⟩))⟩)
+  have hy0 : 0 < y := hyI.1.lt_of_ne fun h => hxB (Or.inl ⟨hxI, Or.inl h.symm⟩)
+  have hy1 : y < 1 := hyI.2.lt_of_ne fun h => hxB (Or.inl ⟨hxI, Or.inr (Or.inl h)⟩)
+  have ev (a : ℝ) : ∀ᶠ r in 𝓝[>] (0 : ℝ), a ≠ y → 4 * r < |a - y| := by
+    rcases eq_or_ne a y with rfl | ha
+    · exact .of_forall fun _ h => absurd rfl h
+    · filter_upwards [eventually_lt (div_pos (abs_pos.2 (sub_ne_zero.2 ha)) four_pos)] with r hr _
       linarith
-  filter_upwards [tails_ev u' h1, tails_ev w₁ h2, e3, eventually_lt hy.1,
-    eventually_lt (sub_pos.2 hy.2), eventually_lt (half_pos hτ)] with r r1 r2 r3 r4 r5 r6
-  exact ⟨by linarith, by linarith, by linarith, fun s t hs => r1 t (mem_tails_of_eq hs) ⟨s, hs⟩,
-    fun s t hs => r2 t (mem_tails_of_eq hs) ⟨s, hs⟩, fun h hh0 hh => r3 h hh hh0⟩
+  obtain ⟨r, h1, h2, h3, h4, hr : 0 < r⟩ := (((List.finite_length_lt κ M).eventually_all.2
+    fun g _ => (ev (wordMap F g x)).and (ev (wordMap F g y))).and ((eventually_lt hy0).and
+      ((eventually_lt (sub_pos.2 hy1)).and ((eventually_lt (half_pos hτ)).and
+        self_mem_nhdsWithin)))).exists
+  refine ⟨x, hxK, r, hr, by linarith, by linarith, by linarith, fun s t hs => ?_,
+    fun s t hs => ?_, fun h hh hN => (h1 h (show h.length < M by omega)).2 (hyP h hh (by omega))⟩
+  · have hlen := congrArg List.length hs
+    simp only [List.length_append, List.length_cons] at hlen
+    refine (h1 t (show t.length < M by omega)).1 fun he =>
+      hyP (s ++ [l]) (by simp) (by simp; omega) ?_
+    calc wordMap F (s ++ [l]) y = wordMap F s (F l (wordMap F t x)) := by
+          rw [wordMap_split s [] l y, he]; rfl
+      _ = y := by rw [← wordMap_split, ← hs]
+  · have hlen := congrArg List.length hs
+    simp only [List.length_append, List.length_cons] at hlen
+    refine (h1 t (show t.length < M by omega)).1 fun he => hxB (Or.inr ⟨hxI,
+      mem_biUnion (show s.length < M by omega) ⟨mapsTo_wordMap hn.mapsTo _ hxI, ?_, ?_⟩⟩)
+    · rintro rfl
+      exact hd (List.cons.inj hs).1
+    calc wordMap F s (wordMap F (d :: w') x) = wordMap F s (F l (wordMap F t x)) := by
+          rw [← heq x hxK, he]; rfl
+      _ = wordMap F (d :: w') x := by rw [hs, wordMap_split]
 
-end Generic
+variable {ι : Type*} {α : ℝ} {f : ι → ℝ → ℝ} {v : List ι} {K' : Set ℝ} {m : ℕ} {δs c' : ℝ}
 
-/-- The bump `β = A ψ((· - y) / r)` with small amplitude `A`. -/
-theorem exists_bump {y r τ c' : ℝ} (hr : 0 < r) (hτ : 0 < τ) (hc' : c' < 1) (k : ℕ) :
-    ∃ β : ℝ → ℝ, ∃ A > 0, ContDiff ℝ ∞ β ∧ (∀ z, z ∉ Icc (y - r) (y + r) → β z = 0) ∧
-      β y = A ∧ (∀ z, |β z| ≤ A) ∧ A / (1 - c') < r ∧
-      (∀ i ≤ k, ∀ z, |iteratedDeriv i β z| ≤ τ) ∧ (∀ z, |β z| ≤ τ) ∧
-      ∀ z, |deriv β z| ≤ τ := by
-  obtain ⟨M, hM0, hM⟩ := Bump.exists_iteratedDeriv_bound y r hr (max k 1)
-  have h1c : 0 < 1 - c' := sub_pos.2 hc'
-  set A := min (τ / (M + 1)) ((1 - c') * r / 2)
-  have hA : 0 < A := lt_min (by positivity) (by positivity)
-  have hAM : A * M ≤ τ := by
-    calc A * M ≤ τ / (M + 1) * M := mul_le_mul_of_nonneg_right (min_le_left _ _) hM0
-      _ ≤ τ := by
-        rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
-        nlinarith
-  have hAr : A / (1 - c') < r := by
-    rw [div_lt_iff₀ h1c]
-    have := min_le_right (τ / (M + 1)) ((1 - c') * r / 2)
-    nlinarith
-  refine ⟨Bump.fn ⟨A, y, r, hA.le, hr⟩, A, hA, Bump.fn_contDiff _, ?_, Bump.fn_center _, ?_,
-    hAr, ?_, ?_, ?_⟩
-  · intro z hz
-    apply Bump.fn_eq_zero_of_notMem
-    rw [Bump.mem_supp_iff]
-    exact fun h => hz h.2
-  · intro z
-    rw [abs_of_nonneg (Bump.fn_nonneg _ z)]
-    exact Bump.fn_le _ z
-  · intro i hi z
-    exact (hM A hA.le i (hi.trans (le_max_left _ _)) z).trans hAM
-  · intro z
-    simpa using (hM A hA.le 0 (Nat.zero_le _) z).trans hAM
-  · intro z
-    simpa [iteratedDeriv_one] using (hM A hA.le 1 (le_max_right _ _) z).trans hAM
+/-- Uniformly `e`-close perturbations give uniformly `e`-close generators. -/
+theorem ext_close {b b' : Fin m → ℝ → ℝ} {e : ℝ} (he : 0 ≤ e)
+    (h : ∀ j y, |b' j y - b j y| ≤ e) (i : ι ⊕ Fin m) (z : ℝ) :
+    |ext f v b' i z - ext f v b i z| ≤ e := by
+  rcases i with i | j <;> simp [Bumps.ext, he, h]
 
-section Pert
-
-variable {ι : Type*} {f : ι → ℝ → ℝ} {v : List ι} {m : ℕ} {b b' : Fin m → ℝ → ℝ}
-  {j : Fin m} {β : ℝ → ℝ}
-
-theorem pert_eq (h1 : ∀ z, b' j z = b j z + β z) : b' j = fun z => b j z + β z := funext h1
-
-theorem pert_adm {δ τ : ℝ} (hb : Adm δ b) (hτ : 0 ≤ τ) (h1 : ∀ z, b' j z = b j z + β z)
-    (h2 : ∀ j', j' ≠ j → b' j' = b j') (hβ : ContDiff ℝ ∞ β)
-    (hβ0 : ∀ z, z ∉ Ioo (0 : ℝ) 1 → β z = 0) (hβτ : ∀ z, |β z| ≤ τ)
-    (hβd : ∀ z, |deriv β z| ≤ τ) : Adm (δ + τ) b' := by
-  intro j'
-  by_cases hj : j' = j
-  · subst hj
-    rw [pert_eq h1]
-    obtain ⟨hs, h0, hab, had⟩ := hb j'
-    refine ⟨hs.add hβ, fun z hz => by simp only [h0 z hz, hβ0 z hz, add_zero], fun z => ?_,
-      fun z => ?_⟩
-    · exact (abs_add_le _ _).trans (add_le_add (hab z) (hβτ z))
-    · rw [deriv_fun_add ((hs.differentiable (by simp)) z) ((hβ.differentiable (by simp)) z)]
-      exact (abs_add_le _ _).trans (add_le_add (had z) (hβd z))
-  · rw [h2 j' hj]
-    exact adm_mono hb (by linarith) j'
-
-theorem pert_iteratedDeriv {τ : ℝ} {k : ℕ} (hτ : 0 ≤ τ) (h1 : ∀ z, b' j z = b j z + β z)
-    (h2 : ∀ j', j' ≠ j → b' j' = b j') (hβk : ∀ i ≤ k, ∀ z, |iteratedDeriv i β z| ≤ τ) :
-    ∀ j', ∀ i ≤ k, ∀ y, |iteratedDeriv i (fun z => b' j' z - b j' z) y| ≤ τ := by
-  intro j' i hi y
-  by_cases hj : j' = j
-  · subst hj
-    have : (fun z => b' j' z - b j' z) = β := funext fun z => by rw [h1 z]; ring
-    rw [this]
-    exact hβk i hi y
-  · rw [h2 j' hj]
-    simpa using hτ
-
-theorem pert_outside {U : Set ℝ} (h1 : ∀ z, b' j z = b j z + β z)
-    (h2 : ∀ j', j' ≠ j → b' j' = b j') (hβU : ∀ z, z ∉ U → β z = 0) :
-    ∀ j' y, y ∉ U → b' j' y = b j' y := by
-  intro j' y hy
-  by_cases hj : j' = j
-  · subst hj
-    rw [h1 y, hβU y hy, add_zero]
-  · rw [h2 j' hj]
-
-theorem ext_pert_self (h1 : ∀ z, b' j z = b j z + β z) (z : ℝ) :
-    ext f v b' (Sum.inr j) z = ext f v b (Sum.inr j) z + β z := by
-  simp only [ext_inr, h1]; ring
-
-theorem ext_pert_ne (h2 : ∀ j', j' ≠ j → b' j' = b j') {c : ι ⊕ Fin m}
-    (hc : c ≠ Sum.inr j) (z : ℝ) : ext f v b' c z = ext f v b c z := by
-  cases c with
-  | inl i => rfl
-  | inr j' =>
-    have : j' ≠ j := fun h => hc (h ▸ rfl)
-    simp only [ext_inr, h2 j' this]
-
-end Pert
-
-variable {ι : Type*} {α : ℝ} {f : ι → ℝ → ℝ} {v : List ι} {K' : Set ℝ} {m : ℕ}
-  {δs c' : ℝ} {V : Set ℝ}
-
-/-- The bump step in reduced form: the words are `a_j u'` and `w₁`, where `w₁` does not begin with
-`a_j`, and their maps agree on `K'`. -/
-theorem core [Fintype ι] (hS : Setup α f v K' m δs c' V) (hinf : K'.Infinite)
+/-- The bump step for the words `p a_j u'` and `p d w'`, where `d ≠ a_j` and the maps of `a_j u'`
+and `d w'` agree on `K'`. -/
+theorem core [Fintype ι] (hS : Setup α f v K' m δs c') (hinf : K'.Infinite)
     {b : Fin m → ℝ → ℝ} {δ τ : ℝ} (hb : Adm δ b) (hτ : 0 < τ) (hδτ : δ + τ ≤ δs) {j : Fin m}
-    {u' w₁ : List (ι ⊕ Fin m)} (hw₁ : ∀ s t, w₁ = s ++ Sum.inr j :: t → s ≠ [])
-    (heq : ∀ x ∈ K', wordMap (ext f v b) (Sum.inr j :: u') x = wordMap (ext f v b) w₁ x)
+    {d : ι ⊕ Fin m} (hd : d ≠ Sum.inr j) (p : List (ι ⊕ Fin m)) {u' w' : List (ι ⊕ Fin m)}
+    (heq : ∀ x ∈ K', wordMap (ext f v b) (Sum.inr j :: u') x = wordMap (ext f v b) (d :: w') x)
     (N k : ℕ) :
     ∃ (b' : Fin m → ℝ → ℝ) (U : Set ℝ) (x : ℝ), Adm (δ + τ) b' ∧
       (∀ j, ∀ i ≤ k, ∀ y, |iteratedDeriv i (fun z => b' j z - b j z) y| ≤ τ) ∧
-      (∀ j y, y ∉ U → b' j y = b j y) ∧ IsCompact U ∧ U ⊆ Ioo (0 : ℝ) 1 ∧
+      (∀ j y, y ∉ U → b' j y = b j y) ∧ IsCompact U ∧ U ⊆ I ∧
       (∀ y ∈ U, ∀ z ∈ U, |y - z| ≤ τ) ∧ x ∈ K' ∧
-      wordMap (ext f v b') (Sum.inr j :: u') x ≠ wordMap (ext f v b') w₁ x ∧
+      wordMap (ext f v b') (p ++ Sum.inr j :: u') x ≠ wordMap (ext f v b') (p ++ d :: w') x ∧
       ∀ h : List (ι ⊕ Fin m), h ≠ [] → h.length < N →
         Disjoint (wordMap (ext f v b') h '' U) U := by
-  have hbs : Adm δs b := adm_mono hb (by linarith)
-  have hn := hS.nice b hbs
-  have hKI : K' ⊆ I := hS.K_sub.trans hS.V_sub
-  obtain ⟨x, hxK, hx01, hx1, hx2, hx3⟩ := exists_good_point hn hKI hinf hw₁ heq N
-  have hy01 : wordMap (ext f v b) u' x ∈ Ioo (0 : ℝ) 1 := hn.word_mapsTo_Ioo u' hx01
-  have hyI : wordMap (ext f v b) u' x ∈ I := Ioo_subset_Icc_self hy01
-  obtain ⟨r, hr, hry0, hry1, hrτ, hr1, hr2, hr3⟩ := exists_radius hy01 hτ N hx1 hx2 hx3
-  obtain ⟨β, A, hA, hβ, hβ0, hβy, hβA, hAr, hβk, hβτ, hβd⟩ :=
-    exists_bump (y := wordMap (ext f v b) u' x) hr hτ hn.lt_one k
-  have hUsub : Icc (wordMap (ext f v b) u' x - r) (wordMap (ext f v b) u' x + r) ⊆ Ioo 0 1 :=
-    Icc_subset_Ioo hry0 hry1
-  obtain ⟨b', h1, h2⟩ : ∃ b' : Fin m → ℝ → ℝ, (∀ z, b' j z = b j z + β z) ∧
-      ∀ j', j' ≠ j → b' j' = b j' :=
-    ⟨Function.update b j (fun z => b j z + β z), fun z => by simp,
-      fun j' hj => Function.update_of_ne hj _ _⟩
-  have hb'adm : Adm (δ + τ) b' :=
-    pert_adm hb hτ.le h1 h2 hβ (fun z hz => hβ0 z fun hzU => hz (hUsub hzU)) hβτ hβd
-  have hn' := hS.nice b' (adm_mono hb'adm hδτ)
-  have hβfar : ∀ z, r < |z - wordMap (ext f v b) u' x| → β z = 0 := fun z hz =>
-    hβ0 z fun hzU => by
-      have : |z - wordMap (ext f v b) u' x| ≤ r :=
-        abs_sub_le_iff.2 ⟨by linarith [hzU.2], by linarith [hzU.1]⟩
-      linarith
-  have hcongr : ∀ w : List (ι ⊕ Fin m), (∀ s t, w = s ++ Sum.inr j :: t →
-      r < |wordMap (ext f v b) t x - wordMap (ext f v b) u' x|) →
-      wordMap (ext f v b') w x = wordMap (ext f v b) w x := by
-    intro w hw
-    apply wordMap_congr_of_splits
-    intro s c t hst
-    by_cases hc : c = Sum.inr j
-    · subst hc
-      rw [ext_pert_self h1, hβfar _ (hw s t hst), add_zero]
-    · exact ext_pert_ne h2 hc _
-  have hu' : wordMap (ext f v b') u' x = wordMap (ext f v b) u' x := hcongr u' hr1
-  have hw₁' : wordMap (ext f v b') w₁ x = wordMap (ext f v b) w₁ x := hcongr w₁ hr2
-  have hclose : ∀ i, ∀ z ∈ I, |ext f v b' i z - ext f v b i z| ≤ A := by
-    intro i z _
-    by_cases hc : i = Sum.inr j
-    · subst hc
-      rw [ext_pert_self h1]
-      simpa using hβA z
-    · rw [ext_pert_ne h2 hc, sub_self, abs_zero]
-      exact hA.le
-  refine ⟨b', Icc (wordMap (ext f v b) u' x - r) (wordMap (ext f v b) u' x + r), x, hb'adm,
-    pert_iteratedDeriv hτ.le h1 h2 hβk, pert_outside h1 h2 hβ0, isCompact_Icc, hUsub, ?_, hxK,
-    ?_, ?_⟩
-  · intro p hp q hq
-    rw [abs_sub_le_iff]
-    constructor <;> linarith [hp.1, hp.2, hq.1, hq.2]
-  · show ext f v b' (Sum.inr j) (wordMap (ext f v b') u' x) ≠ wordMap (ext f v b') w₁ x
-    rw [hu', hw₁', ← heq x hxK, ext_pert_self h1, hβy]
-    show ext f v b (Sum.inr j) (wordMap (ext f v b) u' x) + A ≠
-      ext f v b (Sum.inr j) (wordMap (ext f v b) u' x)
+  classical
+  have hn := hS.nice b (adm_mono hb (by linarith))
+  obtain ⟨x, hxK, r, hr, hry0, hry1, hrτ, hr1, hr2, hr3⟩ :=
+    exists_good_point hn hS.KI hinf hd heq hτ N
+  have hxI := hS.KI hxK
+  set y := wordMap (ext f v b) u' x
+  have hU : Metric.closedBall y r ⊆ Ioo 0 1 := Real.closedBall_eq_Icc ▸ Icc_subset_Ioo hry0 hry1
+  set ε := min τ ((1 - c') * r)
+  have hε : 0 < ε := lt_min hτ (mul_pos (sub_pos.2 hn.lt_one) hr)
+  obtain ⟨β, hβ, hβ0, hβy, hβk⟩ := exists_bump (y := y) hr hε (k + 1)
+  have hγ (j' : Fin m) : ContDiff ℝ ∞ (fun z => if j' = j then β z else 0) ∧
+      (∀ z, r < |z - y| → (if j' = j then β z else 0) = 0) ∧
+      ∀ i ≤ k + 1, ∀ z, |iteratedDeriv i (fun z => if j' = j then β z else 0) z| ≤ ε := by
+    split_ifs
+    exacts [⟨hβ, hβ0, hβk⟩, ⟨contDiff_const, fun _ _ => rfl, fun i _ z => by simp [hε.le]⟩]
+  have hγ0 (j' : Fin m) (z : ℝ) : |if j' = j then β z else 0| ≤ ε := by
+    simpa using (hγ j').2.2 0 (Nat.zero_le _) z
+  set b' : Fin m → ℝ → ℝ := fun j' z => b j' z + if j' = j then β z else 0
+  have hb' : Adm (δ + τ) b' := fun j' => by
+    obtain ⟨hs, h0, hab, had⟩ := hb j'
+    refine ⟨hs.add (hγ j').1, fun z hz => ?_, fun z => ?_, fun z => ?_⟩
+    · show b j' z + _ = 0
+      rw [h0 z hz, (hγ j').2.1 z (not_le.1 fun h => hz (hU h)), add_zero]
+    · exact (abs_add_le _ _).trans (add_le_add (hab z) ((hγ0 j' z).trans (min_le_left _ _)))
+    · rw [deriv_fun_add ((hs.differentiable (by simp)) z)
+        (((hγ j').1.differentiable (by simp)) z)]
+      refine (abs_add_le _ _).trans (add_le_add (had z) ?_)
+      simpa using ((hγ j').2.2 1 (by omega) z).trans (min_le_left _ _)
+  have hn' := hS.nice b' (adm_mono hb' hδτ)
+  have hext (c : ι ⊕ Fin m) (z : ℝ) :
+      ext f v b' c z = ext f v b c z + if c = Sum.inr j then β z else 0 := by
+    rcases c with i | j' <;> simp [Bumps.ext, b', add_assoc]
+  have hcongr (w : List (ι ⊕ Fin m)) (hw : ∀ s t, w = s ++ Sum.inr j :: t →
+      4 * r < |wordMap (ext f v b) t x - y|) :
+      wordMap (ext f v b') w x = wordMap (ext f v b) w x :=
+    wordMap_congr_of_splits fun s c t hst => by
+      rw [hext]
+      split_ifs with hc
+      · subst hc
+        rw [hβ0 _ (by linarith [hw s t hst]), add_zero]
+      · rw [add_zero]
+  refine ⟨b', Metric.closedBall y r, x, hb', fun j' i hi z => ?_, fun j' z hz => ?_,
+    isCompact_closedBall _ _, hU.trans Ioo_subset_Icc_self, fun z hz z' hz' =>
+      (Metric.dist_le_diam_of_mem Metric.isBounded_closedBall hz hz').trans
+        ((Metric.diam_closedBall hr.le).trans hrτ), hxK, ?_, ?_⟩
+  · simpa [b'] using ((hγ j').2.2 i (by omega) z).trans (min_le_left _ _)
+  · simp [b', (hγ j').2.1 z (not_le.1 hz)]
+  · rw [wordMap_append, wordMap_append]
     intro he
-    linarith
+    have : ext f v b' (Sum.inr j) (wordMap (ext f v b') u' x) =
+        ext f v b (Sum.inr j) (wordMap (ext f v b) u' x) :=
+      (hn'.word_injOn p (mapsTo_wordMap hn'.mapsTo _ hxI) (mapsTo_wordMap hn'.mapsTo _ hxI)
+        he).trans ((hcongr _ hr2).trans (heq x hxK).symm)
+    rw [hcongr u' hr1, hext] at this
+    exact hβy (by simpa using this)
   · intro h hh0 hhN
     rw [Set.disjoint_left]
-    rintro _ ⟨p, hp, rfl⟩ hpU
-    have hpI : p ∈ I := Ioo_subset_Icc_self (hUsub hp)
-    have e1 := hr3 h hh0 hhN
-    have e2 := hn.word_lip_one h hpI hyI
-    have e3 := hn.word_close hn'.mapsTo hA.le hclose h hpI
-    have e4 : |p - wordMap (ext f v b) u' x| ≤ r :=
-      abs_sub_le_iff.2 ⟨by linarith [hp.2], by linarith [hp.1]⟩
-    have e5 : |wordMap (ext f v b') h p - wordMap (ext f v b) u' x| ≤ r :=
-      abs_sub_le_iff.2 ⟨by linarith [hpU.2], by linarith [hpU.1]⟩
-    have e6 := abs_sub_le (wordMap (ext f v b) h (wordMap (ext f v b) u' x))
-      (wordMap (ext f v b) h p) (wordMap (ext f v b) u' x)
-    have e7 := abs_sub_le (wordMap (ext f v b) h p) (wordMap (ext f v b') h p)
-      (wordMap (ext f v b) u' x)
+    rintro _ ⟨q, hq : |q - y| ≤ r, rfl⟩ (hqU : |_ - y| ≤ r)
+    have hqI : q ∈ I := Ioo_subset_Icc_self (hU hq)
+    have e2 := hn.word_lip_one h hqI (Ioo_subset_Icc_self (hU (Metric.mem_closedBall_self hr.le)))
+    have e3 := hn.word_close hn'.mapsTo hr.le (fun c z _ => (ext_close hε.le
+      (fun j' z => by simpa [b'] using hγ0 j' z) c z).trans (min_le_right _ _)) h hqI
+    have e6 := abs_sub_le (wordMap (ext f v b) h y) (wordMap (ext f v b) h q) y
+    have e7 := abs_sub_le (wordMap (ext f v b) h q) (wordMap (ext f v b') h q) y
     rw [abs_sub_comm] at e2 e3
-    linarith
+    linarith [hr3 h hh0 hhN]
 
-/-- A separation of two words at a point of `I` survives a common prefix. -/
-theorem lift_prefix {κ : Type*} {F : κ → ℝ → ℝ} {c : ℝ} (hn : NiceSys F c) (p : List κ)
-    {a w : List κ} {x : ℝ} (hx : x ∈ I) (h : wordMap F a x ≠ wordMap F w x) :
-    wordMap F (p ++ a) x ≠ wordMap F (p ++ w) x := by
-  rw [wordMap_append, wordMap_append]
-  exact fun he => h (hn.word_injOn p (hn.word_mapsTo a hx) (hn.word_mapsTo w hx) he)
-
-/-- The conclusion of `StepProperty` for given data. -/
-def StepConclusion (f : ι → ℝ → ℝ) (v : List ι) (K' : Set ℝ) {m : ℕ} (b : Fin m → ℝ → ℝ)
-    (δ τ : ℝ) (u w : List (ι ⊕ Fin m)) (N k : ℕ) : Prop :=
-  ∃ (b' : Fin m → ℝ → ℝ) (U : Set ℝ) (x : ℝ), Adm (δ + τ) b' ∧
-    (∀ j, ∀ i ≤ k, ∀ y, |iteratedDeriv i (fun z => b' j z - b j z) y| ≤ τ) ∧
-    (∀ j y, y ∉ U → b' j y = b j y) ∧ IsCompact U ∧ U ⊆ Ioo (0 : ℝ) 1 ∧
-    (∀ y ∈ U, ∀ z ∈ U, |y - z| ≤ τ) ∧ x ∈ K' ∧
-    wordMap (ext f v b') u x ≠ wordMap (ext f v b') w x ∧
-    ∀ h : List (ι ⊕ Fin m), h ≠ [] → h.length < N →
-      Disjoint (wordMap (ext f v b') h '' U) U
-
-theorem StepConclusion.symm {b : Fin m → ℝ → ℝ} {δ τ : ℝ} {u w : List (ι ⊕ Fin m)} {N k : ℕ}
-    (h : StepConclusion f v K' b δ τ u w N k) : StepConclusion f v K' b δ τ w u N k := by
-  obtain ⟨b', U, x, h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ := h
-  exact ⟨b', U, x, h1, h2, h3, h4, h5, h6, h7, Ne.symm h8, h9⟩
-
-/-- The bump step after cancelling a common prefix `p`. -/
-theorem core_prefix [Fintype ι] (hS : Setup α f v K' m δs c' V) (hinf : K'.Infinite)
-    {b : Fin m → ℝ → ℝ} {δ τ : ℝ} (hb : Adm δ b) (hτ : 0 < τ) (hδτ : δ + τ ≤ δs) {j : Fin m}
-    (p : List (ι ⊕ Fin m)) {u' w₁ : List (ι ⊕ Fin m)}
-    (hw₁ : ∀ s t, w₁ = s ++ Sum.inr j :: t → s ≠ [])
-    (heq : ∀ x ∈ K', wordMap (ext f v b) (Sum.inr j :: u') x = wordMap (ext f v b) w₁ x)
-    (N k : ℕ) : StepConclusion f v K' b δ τ (p ++ Sum.inr j :: u') (p ++ w₁) N k := by
-  obtain ⟨b', U, x, h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ := core hS hinf hb hτ hδτ hw₁ heq N k
-  have hn' := hS.nice b' (adm_mono h1 hδτ)
-  exact ⟨b', U, x, h1, h2, h3, h4, h5, h6, h7,
-    lift_prefix hn' p ((hS.K_sub.trans hS.V_sub) h7) h8, h9⟩
-
-/-- A word beginning with a letter other than `l` has no splitting `[] ++ l :: t`. -/
-theorem split_ne_nil {κ : Type*} {l c : κ} (hc : c ≠ l) {w : List κ} :
-    ∀ s t, c :: w = s ++ l :: t → s ≠ [] := by
-  rintro s t he rfl
-  simp only [List.nil_append, List.cons.injEq] at he
-  exact hc he.1
-
-/-- The step property below the threshold. -/
-theorem step [Fintype ι] (hS : Setup α f v K' m δs c' V) (hinf : K'.Infinite) :
+/-- The step and stability properties below the threshold. -/
+theorem step [Fintype ι] (hS : Setup α f v K' m δs c') (hinf : K'.Infinite) :
     StepProperty f v m K' δs := by
-  intro b δ τ hb hτ hδτ u w huv N k
-  show StepConclusion f v K' b δ τ u w N k
+  refine ⟨fun b δ τ hb hτ hδτ u w huv N k => ?_,
+    fun b' U x u w N hb' hU hUI hx hne hdisj => ?_⟩
+  swap
+  · have hn' := hS.nice b' hb'
+    set F' := ext f v b'
+    have hev : ∀ᶠ e in 𝓝[>] (0 : ℝ), 2 * e < |wordMap F' u x - wordMap F' w x| ∧
+        ∀ h ∈ {h : List (ι ⊕ Fin m) | h.length < N ∧ h ≠ []},
+          ∀ a ∈ wordMap F' h '' U, ∀ z ∈ U, e < |a - z| := by
+      refine ((eventually_lt (half_pos (abs_pos.2 (sub_ne_zero.2 hne)))).mono fun e he => by
+        linarith).and (((List.finite_length_lt _ N).subset fun h hh => hh.1).eventually_all.2
+          fun h hh => eventually_lt_abs_sub (hU.image_of_continuousOn ?_) hU (hdisj h hh.2 hh.1))
+      exact (LipschitzOnWith.of_dist_le' (K := 1) fun y hy z hz => by
+        simpa [Real.dist_eq] using hn'.word_lip_one h (hUI hy) (hUI hz)).continuousOn
+    obtain ⟨e, ⟨he1, he2⟩, he : 0 < e⟩ := (hev.and self_mem_nhdsWithin).exists
+    have h1c : 0 < 1 - c' := sub_pos.2 hn'.lt_one
+    refine ⟨(1 - c') * e, mul_pos h1c he, fun b'' hb'' hclose => ?_⟩
+    have hcl (g : List (ι ⊕ Fin m)) (y : ℝ) (hy : y ∈ I) :
+        |wordMap (ext f v b'') g y - wordMap F' g y| ≤ e :=
+      hn'.word_close (hS.nice b'' hb'').mapsTo he.le
+        (fun i z _ => ext_close (mul_pos h1c he).le hclose i z) g hy
+    refine ⟨fun heq => ?_, fun h hh0 hh => ?_⟩
+    · have h1 := hcl u x (hS.KI hx)
+      have h2 := hcl w x (hS.KI hx)
+      rw [heq, abs_sub_comm] at h1
+      have h3 := abs_sub_le (wordMap F' u x) (wordMap (ext f v b'') w x) (wordMap F' w x)
+      linarith
+    · rw [Set.disjoint_left]
+      rintro _ ⟨y, hy, rfl⟩ hyU
+      have h1 := he2 h ⟨hh, hh0⟩ _ (mem_image_of_mem _ hy) _ hyU
+      have h2 := hcl h y (hUI hy)
+      rw [abs_sub_comm] at h2
+      linarith
   have hbs : Adm δs b := adm_mono hb (by linarith)
   have hn := hS.nice b hbs
-  have hKI : K' ⊆ I := hS.K_sub.trans hS.V_sub
   by_cases hcase : ∃ x ∈ K', wordMap (ext f v b) u x ≠ wordMap (ext f v b) w x
   · obtain ⟨x, hxK, hx⟩ := hcase
     exact ⟨b, ∅, x, adm_mono hb (by linarith), fun j i _ y => by simpa using hτ.le,
       fun _ _ _ => rfl, isCompact_empty, empty_subset _, fun _ h => absurd h (notMem_empty _),
       hxK, hx, fun h _ _ => by simp⟩
-  have hcase' : ∀ x ∈ K', wordMap (ext f v b) u x = wordMap (ext f v b) w x :=
-    fun x hx => not_not.1 fun h => hcase ⟨x, hx, h⟩
+  push Not at hcase
   obtain ⟨p, u₁, w₁, rfl, rfl, hne⟩ := Words.exists_common_prefix u w
   have h1 : ∀ x ∈ K', wordMap (ext f v b) u₁ x = wordMap (ext f v b) w₁ x := fun x hx =>
-    hn.word_injOn p (hn.word_mapsTo u₁ (hKI hx)) (hn.word_mapsTo w₁ (hKI hx))
-      (by simpa only [wordMap_append, Function.comp_apply] using hcase' x hx)
+    hn.word_injOn p (mapsTo_wordMap hn.mapsTo u₁ (hS.KI hx))
+      (mapsTo_wordMap hn.mapsTo w₁ (hS.KI hx))
+      (by simpa only [wordMap_append, Function.comp_apply] using hcase x hx)
   have hfix : ∀ g : List (ι ⊕ Fin m), g ≠ [] → ¬ ∀ x ∈ K', wordMap (ext f v b) g x = x := by
     intro g hg hall
     obtain ⟨x₁, hx₁, x₂, hx₂, hne⟩ := hinf.nontrivial
-    exact hne (hn.word_fixed_unique hg (hKI hx₁) (hKI hx₂) (hall x₁ hx₁) (hall x₂ hx₂))
-  obtain ⟨c₁, u', rfl⟩ : ∃ c₁ u', u₁ = c₁ :: u' := by
-    cases u₁ with
-    | nil =>
-      cases w₁ with
-      | nil => exact absurd rfl huv
-      | cons d w' => exact absurd (fun x hx => (h1 x hx).symm) (hfix _ (List.cons_ne_nil _ _))
-    | cons c₁ u' => exact ⟨c₁, u', rfl⟩
-  obtain ⟨d₁, w', rfl⟩ : ∃ d₁ w', w₁ = d₁ :: w' := by
-    cases w₁ with
-    | nil => exact absurd h1 (hfix _ (List.cons_ne_nil _ _))
-    | cons d₁ w' => exact ⟨d₁, w', rfl⟩
+    exact hne (hn.word_fixed_unique hg (hS.KI hx₁) (hS.KI hx₂) (hall x₁ hx₁) (hall x₂ hx₂))
+  rcases u₁ with _ | ⟨c₁, u'⟩ <;> rcases w₁ with _ | ⟨d₁, w'⟩
+  · exact absurd rfl huv
+  · exact absurd (fun x hx => (h1 x hx).symm) (hfix _ (List.cons_ne_nil _ _))
+  · exact absurd h1 (hfix _ (List.cons_ne_nil _ _))
   have hcd := hne c₁ d₁ u' w' rfl rfl
   rcases c₁ with i | j
   · rcases d₁ with i' | j
-    · exfalso
-      have hii : i ≠ i' := fun h => hcd (h ▸ rfl)
-      obtain ⟨x, hx⟩ := hinf.nonempty
-      have hxV := hS.K_sub hx
-      have hu'V := wordMap_mapsTo_of (hS.mapsV b hbs) u' hxV
-      have hw'V := wordMap_mapsTo_of (hS.mapsV b hbs) w' hxV
-      have he : f i (wordMap (ext f v b) u' x) = f i' (wordMap (ext f v b) w' x) := h1 x hx
-      exact Set.disjoint_left.1 (hS.disjV hii) (mem_image_of_mem (f i) hu'V)
-        (by rw [he]; exact mem_image_of_mem _ hw'V)
-    · exact (core_prefix hS hinf hb hτ hδτ p (split_ne_nil hcd)
-        (fun x hx => (h1 x hx).symm) N k).symm
-  · exact core_prefix hS hinf hb hτ hδτ p (split_ne_nil (Ne.symm hcd)) h1 N k
+    · obtain ⟨x, hx⟩ := hinf.nonempty
+      exact absurd (h1 x hx) (hS.sep b hbs i i' (fun h => hcd (h ▸ rfl)) u' w' x hx)
+    · obtain ⟨b', U, x, h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ :=
+        core hS hinf hb hτ hδτ hcd p (fun x hx => (h1 x hx).symm) N k
+      exact ⟨b', U, x, h1, h2, h3, h4, h5, h6, h7, h8.symm, h9⟩
+  · exact core hS hinf hb hτ hδτ (Ne.symm hcd) p h1 N k
 
 end SmoothDimensionDrop.BumpStepCore

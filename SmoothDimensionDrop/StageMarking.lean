@@ -1,8 +1,8 @@
 module
 
-public import SmoothDimensionDrop.RecordedMarking
 public import SmoothDimensionDrop.FiniteStage
-public import SmoothDimensionDrop.BlockSeparation
+public import SmoothDimensionDrop.RecordedCovers
+public import SmoothDimensionDrop.RecordedMarking
 
 @[expose] public section
 
@@ -10,119 +10,67 @@ public import SmoothDimensionDrop.BlockSeparation
 
 namespace SmoothDimensionDrop.FiniteStage
 
-open Set Filter Topology Metric BlockGeometry RecordedStage
-open scoped ContDiff
+open Filter Topology BlockGeometry RecordedStage
 
-variable {O C : Type*} [Fintype O] [Fintype C] {F : O → ℝ → ℝ} {α t r a R : ℝ}
+variable {C : Type*} [Fintype C] {t r : ℝ}
 
-theorem card_counting_letters (C : Type*) [Fintype C] :
-    Fintype.card (Letter Unit C) = Fintype.card C + 2 := by
-  let e : Letter Unit C ≃ Option (Option C) := {
-    toFun := fun | .old _ => none | .reset => some none | .tag c => some (some c)
-    invFun := fun | none => .old () | some none => .reset | some (some c) => .tag c
-    left_inv := by rintro (i|_|c) <;> rfl
-    right_inv := by rintro (_|_|i) <;> rfl }
-  simpa using Fintype.card_congr e
-
-theorem choose_return_length {p g m : ℝ} (hp : p<0) (hg : 0<g) :
-    ∃ L : ℕ, 0<L ∧ p+Real.log m/L<0 ∧ Real.log m/L<g := by
-  have h := tendsto_const_div_atTop_nhds_zero_nat (Real.log m)
-  obtain ⟨L,hL,ha,hb⟩ := ((eventually_gt_atTop 0).and
-    ((h.eventually_lt_const (show 0 < -p by linarith)).and (h.eventually_lt_const hg))).exists
-  exact ⟨L,hL,by linarith,hb⟩
-
-theorem Stage.choose_marks (S : Stage (C := C) F α t r a R) (i₀ : O) {u : ℝ}
-    (hu : 0<u) (hut : u<t) (ht1 : t<1) (hf : ∀ i, RegularBranch α (F i))
-    (hr : 0<r) (hr1 : r<1) (hlower : ∀ i x, x ∈ I → r ≤ |derivWithin (F i) I x|)
-    (hfull : 1 < ((Fintype.card C:ℝ)+2)*r^t) (G : Feasible F)
-    (hD : MapsTo (fun x : ℝ => r*x+a) I G.gap)
-    (hDB : MapsTo (fun x : ℝ => r*x+a) I (ball a R))
+theorem Stage.choose_marks (S : Stage C t r) {u : ℝ} (hu : 0<u) (hut : u<t) (ht1 : t<1)
+    (hr : 0<r) (hr12 : r<1/12) (hfull : 1 < ((Fintype.card C:ℝ)+2)*r^t)
     (x₀ : S.model.attractor)
-    (hx : ∀ q : List (Letter O C), q ≠ [] → wordMap S.model.raw q x₀ ≠ x₀) :
-    ∃ Sg : Stage (C := C) F α t r a R, Sg.model.raw = S.model.raw ∧
-      Nonempty Sg.J ∧ Sg.model.mark x₀ ≠ none ∧
+    (hx : ∀ q : List (Letter C), q ≠ [] → wordMap S.model.raw q x₀ ≠ x₀) :
+    ∃ Sg : Stage C t r, Sg.model.raw = S.model.raw ∧ Sg.model.mark x₀ ≠ none ∧
       ∃ q : ℝ, 0<q ∧ Tendsto (fun n : ℕ => Real.log (Sg.model.partition u n)/n) atTop (𝓝 q) := by
   obtain ⟨b,h⟩ := S.valid
-  obtain ⟨p₀,hp,hlim⟩ := S.negative
-  let : TotallyDisconnectedSpace S.model.attractor :=
-    RecordedCovers.disconnected S.model h (hu.trans hut).le ht1 (S.effective_regular hf hr hr1) hp hlim
-  have haff (d x y : ℝ) : |(r*x+d)-(r*y+d)| = r*|x-y| := by
-    rw [show (r*x+d)-(r*y+d)=r*(x-y) by ring,abs_mul,abs_of_pos hr]
-  have hlowF (i) (x : ℝ) (hx : x ∈ I) (y : ℝ) (hy : y ∈ I) :
-      r*|x-y| ≤ |F i x - F i y| := by
-    obtain ⟨z,hz,he⟩ := IntervalGeometry.secant (hf i).2.1 hx hy
-    rw [he]
-    exact mul_le_mul_of_nonneg_right (hlower i _ hz) (abs_nonneg _)
-  have hlo : Model.Lower S.model.effective r := by
-    intro i x hx y hy
-    cases i with
-    | old i =>
-      change _ ≤ |S.model.original i x - S.model.original i y|
-      rw [S.original_eq]; exact hlowF i x hx y hy
-    | reset =>
-      change _ ≤ |(S.model.ratio*x+S.model.offset)-(S.model.ratio*y+S.model.offset)|
-      rw [S.ratio_eq,haff]
-    | tag j =>
-      change _ ≤ |(S.model.ratio*x+S.model.offset+S.model.translation j)-
-        (S.model.ratio*y+S.model.offset+S.model.translation j)|
-      rw [S.ratio_eq,add_sub_add_right_eq_sub,haff]
-  have h0 : (0:ℝ) ∈ I := ⟨le_rfl,zero_le_one⟩
-  have h1 : (1:ℝ) ∈ I := ⟨zero_le_one,le_rfl⟩
-  have hb : 0 < b := by
-    have hd := (hlo .reset 0 h0 1 h1).trans (h.recorded_contracts.bound .reset 0 h0 1 h1)
-    simpa using hr.trans_le (by simpa using hd)
-  have hi (i) : Function.Injective (S.model.subbranch h i₀ i) := by
-    intro x y he
-    have hxy := congrArg Subtype.val he
-    change S.model.raw (Model.subletter i₀ i) x = S.model.raw (Model.subletter i₀ i) y at hxy
-    obtain ⟨z,hz,hd⟩ := IntervalGeometry.secant (S.regular (Model.subletter i₀ i)).2.1
+  obtain ⟨p₀,hp₀,hlim⟩ := S.negative
+  let : TotallyDisconnectedSpace S.model.attractor := RecordedCovers.disconnected S.model h
+    (hu.trans hut) ht1 hr (by linarith) hp₀ hlim
+  have hi (i) : Function.Injective (S.model.rawOn h i) := fun x y he =>
+    Subtype.ext (IntervalGeometry.injOn_of_deriv (S.regular _).2.1 (S.regular _).2.2.1
       ((S.model.isAttractor h).subset_I x.2) ((S.model.isAttractor h).subset_I y.2)
-    rw [hxy,sub_self,abs_zero] at hd
-    have hz' := (S.regular (Model.subletter i₀ i)).2.2.1 z hz
-    exact Subtype.ext (sub_eq_zero.mp (abs_eq_zero.mp ((mul_eq_zero.mp hd.symm).resolve_left
-      (abs_ne_zero.mpr hz'))))
-  have hDF (x : ℝ) : S.model.raw .reset x = r*x+a := by
-    change S.model.ratio*x+S.model.offset=_
-    rw [S.ratio_eq,S.offset_eq]
-  have hfixed : ¬∃ x, ∀ i, S.model.subbranch h i₀ i x=x := by
+      (congrArg Subtype.val he))
+  have hfixed : ¬∃ x, ∀ i, S.model.rawOn h i x = x := by
     rintro ⟨x,hx⟩
-    have hy := congrArg Subtype.val (hx .reset)
-    change S.model.raw .reset x = x at hy
-    rw [hDF] at hy
-    have hxgap : (x:ℝ) ∈ G.gap := hy ▸ hD ((S.model.isAttractor h).subset_I x.2)
-    have he := congrArg Subtype.val (hx (.old ()))
-    change S.model.original i₀ x = x at he
-    rw [S.original_eq] at he
-    exact Set.disjoint_left.mp (G.gap_disjoint i₀) hxgap ⟨x,G.gap_region hxgap,he⟩
-  have hg := mul_pos (sub_pos.mpr hut) (neg_pos.mpr (Real.log_neg hb h.lt_one))
-  obtain ⟨L,hL,hs,hgap⟩ := choose_return_length (m := ((1+Fintype.card C:ℕ):ℝ)) hp hg
-  obtain ⟨d,j,hj,hv,hm,p,q,hn,hpos,htlim,hulim⟩ :=
-    S.model.choose_supports h hb hr hlo hu.le hut hlim i₀ (by rwa [S.ratio_eq])
-      (by rw [S.ratio_eq,S.original_eq]; exact hlowF i₀) hi hfixed
-      (by rw [S.ratio_eq,card_counting_letters,Nat.cast_add,Nat.cast_ofNat]; exact Real.log_pos hfull)
-      L hL hs hgap x₀ (fun _ v hv => hx v (List.length_pos_iff.mp ((Model.mem_shortWords L v).mp hv).1))
-  let P := S.model.openMany d.W d.χ j
-  have hraw : P.raw = S.model.raw := S.model.openMany_raw d.W d.χ j
-  have hD' : MapsTo (S.model.effective .reset) I (ball a R) := by
-    change MapsTo (fun x => S.model.ratio*x+S.model.offset) I (ball a R)
-    rw [S.ratio_eq,S.offset_eq]; exact hDB
-  let Sg : Stage (C := C) F α t r a R := {
-    J := Model.Gates S.J j
-    model := P
-    original_eq := (S.model.openMany_ratio_original d.W d.χ j).2.trans S.original_eq
-    ratio_eq := (S.model.openMany_ratio_original d.W d.χ j).1.trans S.ratio_eq
-    offset_eq := (S.model.openMany_offset d.W d.χ j).trans S.offset_eq
-    valid := ⟨b,hv⟩
-    regular := hraw ▸ S.regular
-    smooth := S.model.openMany_cutoffs d.W d.χ _ S.smooth d.smooth j
-    compact := S.model.openMany_cutoffs d.W d.χ _ S.compact d.compact j
-    image_raw := hraw ▸ S.image_raw
-    image_effective := S.model.openMany_affine d.W d.χ (fun f => MapsTo f I (ball a R)) hD' S.image_effective j
-    negative := ⟨p,hn,htlim⟩ }
-  have hJ : Nonempty (Model.Gates S.J j) := by
-    cases j with
-    | zero => omega
-    | succ j => exact ⟨none⟩
-  exact ⟨Sg,hraw,hJ,hm,q,hpos,hulim⟩
+    have hy : r*x+1/6 = x := congrArg Subtype.val (hx .reset)
+    have he : seed x = x := congrArg Subtype.val (hx .old)
+    have hx2 : (x:ℝ) = 1/2 := by simp only [seed] at he; linarith
+    rw [hx2] at hy
+    linarith
+  have hg := mul_pos (sub_pos.mpr hut) (neg_pos.mpr (Real.log_neg (by norm_num : (0:ℝ) < 1/3)
+    (by norm_num)))
+  have hlog := tendsto_const_div_atTop_nhds_zero_nat (Real.log ((1+Fintype.card C:ℕ):ℝ))
+  obtain ⟨L,hL,hs,hgap⟩ := ((eventually_gt_atTop 0).and ((hlog.eventually_lt_const
+    (show 0 < -p₀ by linarith)).and (hlog.eventually_lt_const hg))).exists
+  have hcard : (Fintype.card (Letter C) : ℝ) = Fintype.card C + 2 := by
+    simp [← Fintype.card_congr (proxy_equiv% (Letter C))]; ring
+  let : Nonempty S.model.attractor := ⟨x₀⟩
+  let : CompactSpace S.model.attractor :=
+    isCompact_iff_compactSpace.mp (S.model.compact_attractor h)
+  obtain ⟨μ,hprob,hμ,hstat⟩ := RecordedDynamics.exists_stationary_no_atoms
+    (S.model.rawOn h) ⟨b,h.nonneg⟩ h.lt_one (S.model.rawOn_lipschitz h) hi hfixed
+  obtain ⟨d,hdx,hdμ⟩ := S.model.find_patches h L x₀
+    (fun v hv => hx v (List.length_pos_iff.mp ((Model.mem_shortWords L v).mp hv).1)) μ hμ
+  let Q := S.model.openMany d.W d.χ
+  have hv j : (Q j).Valid b := S.model.openMany_valid d.W d.χ h d.fresh d.flat j
+  have hr3 : r ≤ 1/3 := by linarith
+  have hraw j : (Q j).raw = S.model.raw := S.model.openMany_raw d.W d.χ j
+  have he j : (Q j).attractor = S.model.attractor := S.model.openMany_attractor d.W d.χ j
+  have ht := (hu.trans hut).le
+  choose p hp using fun j => (Q j).has_pressure (hv j) hr hr3 t ht
+  choose q hq using fun j => (Q j).has_pressure (hv j) hr hr3 u hu.le
+  choose k hk using fun j => (Q j).one_piece_partition (hv j) (d.W j) (d.χ j) (he j ▸ d.on j)
+    (he j ▸ d.off j) L hL (by rw [he,hraw]; exact d.no_return j) t
+  obtain ⟨j,hj,hn,hpos⟩ := RecordedPressure.exists_finite_marking k (by simp) (by positivity) hr
+    (fun j => (Q j).partition_pos hr hr3 t ht) hp hq hk
+    (fun j => S.model.frozen_uniform_bound (Q j) h (hv j) (hraw j) hr.le hr3 μ hstat t ht)
+    (fun j => (Q j).partition_exponent hr hr3 hut) hdμ
+    (by rw [hcard]; exact Real.log_pos hfull) (by rw [tendsto_nhds_unique (hp 0) hlim]; linarith)
+    hgap
+  have hm : (Q j).mark x₀ ≠ none := fun hm =>
+    let ⟨h0,h1⟩ := (S.model.openMany_mark d.W d.χ j x₀).mp hm; h1 0 hj (hdx h0)
+  exact ⟨⟨Model.Gates S.J j,Q j,⟨b,hv j⟩,hraw j ▸ S.regular,
+    S.model.openMany_cutoffs d.W d.χ _ S.smooth d.smooth j,
+    S.model.openMany_cutoffs d.W d.χ _ S.compact d.compact j,hraw j ▸ S.image_raw,
+    (S.model.openMany_affine d.W d.χ (Marker.marker_gap hr hr12) S.image_effective j).2,
+    ⟨p j,hn,hp j⟩⟩,hraw j,hm,q j,hpos,hq j⟩
 
 end SmoothDimensionDrop.FiniteStage

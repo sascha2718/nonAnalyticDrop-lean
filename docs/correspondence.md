@@ -1,16 +1,16 @@
 # Statement correspondence
 
-The article has four numbered results and one unnumbered statement with Lean counterparts.
-The correspondence checker verifies the list of numbered results, the source fingerprint and
-that the library states each headline with the type given in `Challenge.lean`.
+The article has four numbered theorems, corollaries and lemmas and one remark with Lean
+counterparts. The correspondence checker verifies the list of these numbered results, the source
+fingerprint and that the library states each headline with the type given in `Challenge.lean`.
 
 | Article | Lean |
 | --- | --- |
 | Theorem 1.2 (`thm:main`) | `Challenge.dimension_drop_extension` |
 | Corollary 1.3 (`cor:approximate-dimension`) | `Challenge.approximate_dimension` |
+| Remark 1.5: an attractor of dimension `s` with pressure zero `t₀`, for `s ∈ (0,1)` and `t₀ > s` | `Challenge.prescribed_dimension_drop` |
 | Lemma 2.1 (`thm:repeated-word-pressure`) | `SmoothDimensionDrop.RepeatedWordPressure.repeated_word_pressure` |
 | Lemma 3.1 (`thm:dimension-upper-bound`) | `SmoothDimensionDrop.SparseCover.hausdorffMeasure_eq_zero` |
-| Introduction: attractor of dimension `s` with pressure zero `t₀`, for `s ∈ (0,1)` and `t₀ > s` | `Challenge.prescribed_dimension_drop` |
 
 ## Theorem 1.2
 
@@ -33,7 +33,8 @@ which are the suprema of the derivatives. The zero of the pressure is unique by
 
 ## Lemmas 2.1 and 3.1
 
-Lemma 2.1 is stated for copies `g_1, …, g_m` that are regular branches with
+Lemma 2.1 is stated for copies `g_1, …, g_m` that are `C¹` contractions of `I`
+(`C1Contraction`: a `C¹` map of `I` into itself with Lipschitz constant below one) with
 `|g_j - f_v| ≤ δ` and `|g_j' - f_v'| ≤ δ` on `I`. The hypothesis `P(t₀) < 0` is
 `IntervalPressure f t₀ p₀` with `p₀ < 0`.
 
@@ -69,25 +70,26 @@ an exponent below one, word maps that are close in `C¹` relative to their size 
 attractor. Without close pairs of distinct words the partition sums grow at most linearly, so
 the pressure is not positive.
 
-## Corollary 1.3 and the prescribed dimensions
+## Corollary 1.3 and Remark 1.5
 
 Both statements produce a system `f : Fin N → ℝ → ℝ` of regular branches with exponent `1`
 that are smooth on `I`. Corollary 1.3 follows from Theorem 1.2 for the linear Cantor set with
 two maps of ratio `λ`, `2 λ^s = 1`.
 
 `Challenge.prescribed_dimension_drop` gives `dimH K = ENNReal.ofReal s`, zero `s`-dimensional
-Hausdorff measure and `IntervalPressure f t₀ 0`. It follows from
-`SmoothDimensionDrop.prescribed_dimensions`: for a system of regular branches with the open set
-condition and attractor `K₀`, and for `dim_H K₀ < t < 1` and `t < t₀`, there is an extension
-whose attractor has Hausdorff and box dimension `t`, zero `t`-dimensional Hausdorff measure,
-pressure zero `t₀` and no exact overlaps. The new maps approximate one original word map in
-the Hölder norm and are smooth when the original maps are similarities.
+Hausdorff measure and `IntervalPressure f t₀ 0`. The article states this in Remark 1.5 without
+proof and refers to the Lean development. The library proves it in
+`ExtensionConstruction.exists_extension` for the linear map `x ↦ x/3 + 1/3`: finitely many
+smooth copies of a small ratio `r` are adjoined in a gap that the image of the linear map does
+not meet. Their number is chosen so that the derivative sum at the exponent `t₀` equals one on
+the attractor, which gives pressure zero at `t₀`.
 
-In that proof the positive transfer eigenfunction is a cluster point of normalised Cesàro
-averages in a compact product. The OSC pressure bound comes from a packing argument, and a
-strict lower dimension bound persists by separated cylinders. Each cutoff is smooth, has
-compact support, and is constant on neighbourhoods of disjoint clopen pieces of the physical
-attractor. The parameter estimate uses finite differences along one translation coordinate and
-the product of restricted one-dimensional Lebesgue measures on the coordinate intervals. In the
-limiting system the slope of each copy is recovered from convergence of the maps and
-derivatives, convergence of the finite-stage attractors, and a common Hölder bound.
+Each copy is the affine map `x ↦ r x + 1/6` plus a combination of smooth cutoffs with compact
+support, each constant near disjoint clopen pieces of the attractor. The coefficients are chosen
+in rounds. The lower bound for the dimension uses finite differences along one translation
+coordinate and the product of restricted one-dimensional Lebesgue measures on the coordinate
+intervals. A strict lower dimension bound, an open cover of small cost and a point separating a
+given pair of words persist in a `C¹` neighbourhood, so a diagonal choice of the rounds gives
+dimension `s`, zero `s`-dimensional measure and no exact overlaps in the limit. The slope of each
+copy on the limiting attractor is recovered from the convergence of the maps and of their
+derivatives.

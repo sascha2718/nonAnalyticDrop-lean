@@ -1,16 +1,16 @@
 module
 
-public import SmoothDimensionDrop.IntervalGeometry
+public import SmoothDimensionDrop.Defs
 
 @[expose] public section
 
 /-! Shared vocabulary for the proof that a self-conformal attractor with positive Hausdorff
 measure in its dimension and no exact overlaps has no dimension drop
-(Angelevska, Käenmäki and Troscheit, Theorem 4.3, on the line). -/
+(Angelevska, Käenmäki and Troscheit, Theorem 4.3, on the line): the packing property and close
+pairs of words. -/
 
 namespace SmoothDimensionDrop.PositiveMeasure
 
-open Set
 
 variable {ι : Type*}
 

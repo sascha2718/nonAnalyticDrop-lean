@@ -10,6 +10,8 @@ This project formalises `../smooth_dimension_drop.tex`. Read `README.md`,
   Do not run `lake update`, replace the link, change the pins or edit shared packages.
 - Every authored Lean source begins with `module`. Public library modules use
   `public import` and `@[expose] public section`.
+- A library module imports the modules it uses itself and nothing else. No library module
+  imports all of Mathlib. `Challenge.lean` and `Solution/Definitions.lean` have the same header.
 - `Challenge.lean` contains only the vocabulary needed for the headline statements and
   those declarations with `sorry`. It imports Mathlib alone.
   Do not add helpers, proof bodies, intermediate results, reductions or audit code.
@@ -31,10 +33,11 @@ This project formalises `../smooth_dimension_drop.tex`. Read `README.md`,
 - The modules listed in `docs/design.md` share their interfaces with their callers.
   Change one only together with every module that uses it.
 - Helper declarations of a module live in a namespace of that module, for example
-  `SmoothDimensionDrop.Cover`, so that modules do not clash when imported together.
+  `SmoothDimensionDrop.Covers`, so that modules do not clash when imported together.
 - The supports `U n` of Section 3 are indexed from zero: `U n` is the set `U_{n+1}` of the
-  article. The three-map example also uses zero-based bump indices. The prescribed-dimension
-  extension uses finite rounds and a variable number of new branches.
+  article. The prescribed-dimension construction is stated for the linear map `x ↦ x/3 + 1/3`.
+  It uses finite rounds, a fixed number of copies, and a number of cutoffs that can increase at
+  every round.
 - Keep source correspondence and proof status up to date. Changes to the manuscript
   fingerprint require review of the corresponding statements.
 - Never compile or regenerate the manuscript here. The TeX source is read-only

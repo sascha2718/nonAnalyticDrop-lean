@@ -1,6 +1,5 @@
 module
 
-public import SmoothDimensionDrop.SelfConformalExtension
 public import SmoothDimensionDrop.ApproximateDimension
 public import SmoothDimensionDrop.PrescribedExistence
 
@@ -8,8 +7,7 @@ public import SmoothDimensionDrop.PrescribedExistence
 
 namespace SmoothDimensionDrop
 
-open Filter Topology
-open scoped ENNReal NNReal ContDiff
+open scoped ContDiff
 
 /-- Theorem 1.2. Let `f` be a finite system of `C^(1+α)` contractions of `I` with
 nonvanishing derivatives that satisfies the strong separation condition, with attractor

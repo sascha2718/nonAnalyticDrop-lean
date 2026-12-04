@@ -1,18 +1,13 @@
 module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
-public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Analysis.Calculus.ContDiff.Basic
-public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
-public import Mathlib.Topology.MetricSpace.CoveringNumbers
-public import Mathlib.Topology.MetricSpace.HausdorffDimension
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 @[expose] public section
 
 namespace SmoothDimensionDrop
 
 open Filter Topology
-open scoped ENNReal NNReal ContDiff
 
 -- BEGIN STATEMENT VOCABULARY
 
@@ -60,31 +55,5 @@ def StrongSeparation {ι : Type*} (f : ι → ℝ → ℝ) (K : Set ℝ) : Prop 
 /-- A `C¹` contraction of `I`. -/
 def C1Contraction (f : ℝ → ℝ) : Prop :=
   Set.MapsTo f I I ∧ ContDiffOn ℝ 1 f I ∧ intervalLip f < 1
-
-/-! The open set condition and box dimensions. -/
-
-/-- The open set condition for interval generators. -/
-def OpenSetCondition {ι : Type*} (f : ι → ℝ → ℝ) : Prop :=
-  ∃ O : Set ℝ, IsOpen O ∧ O.Nonempty ∧ O ⊆ Set.Ioo 0 1 ∧
-    (∀ i, Set.MapsTo (f i) O O) ∧ Pairwise (fun i j => Disjoint (f i '' O) (f j '' O))
-
-/-- `N_r(E) ≤ r^{-s}` for all sufficiently small `r`, where `N_r(E)` is the least number
-of closed balls of radius `r` that cover `E`. -/
-def UpperBoxDimLE (E : Set ℝ) (s : ℝ) : Prop :=
-  ∀ᶠ r : ℝ in 𝓝[>] (0 : ℝ),
-    (Metric.externalCoveringNumber r.toNNReal E : ℝ≥0∞) ≤ ENNReal.ofReal (r ^ (-s))
-
-/-- `N_r(E) ≤ r^{-s}` for arbitrarily small `r`. -/
-def LowerBoxDimLE (E : Set ℝ) (s : ℝ) : Prop :=
-  ∃ᶠ r : ℝ in 𝓝[>] (0 : ℝ),
-    (Metric.externalCoveringNumber r.toNNReal E : ℝ≥0∞) ≤ ENNReal.ofReal (r ^ (-s))
-
-/-- The upper box dimension. -/
-noncomputable def upperBoxDim (E : Set ℝ) : ℝ≥0∞ :=
-  ⨅ (s : ℝ≥0) (_ : UpperBoxDimLE E (s : ℝ)), (s : ℝ≥0∞)
-
-/-- The lower box dimension. The box dimension exists when it equals `upperBoxDim`. -/
-noncomputable def lowerBoxDim (E : Set ℝ) : ℝ≥0∞ :=
-  ⨅ (s : ℝ≥0) (_ : LowerBoxDimLE E (s : ℝ)), (s : ℝ≥0∞)
 
 end SmoothDimensionDrop
