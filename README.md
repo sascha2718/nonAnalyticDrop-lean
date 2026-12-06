@@ -1,45 +1,77 @@
 # Arbitrary dimension drop of self-conformal attractors on the line
 
-Lean formalisation of the manuscript at `saved/arxiv-v1` (paper commit `d676b2f`).
-[Manuscript source](../smooth_dimension_drop.tex)
+Lean 4 formalisation of *Arbitrary dimension drop of self-conformal attractors on the line* by Sascha Troscheit.
+Numbering follows arXiv v1.
 
-[Challenge.lean](Challenge.lean) states three results with problem holes.
-[Solution.lean](Solution.lean) repeats the statements and applies the library.
+## Formalised results
 
-| Article | Lean | Statement |
-| --- | --- | --- |
-| Theorem 1.2 | `Challenge.dimension_drop_extension` | A strongly separated system of C^(1+α) contractions of [0,1] whose attractor K' has Hausdorff dimension s ∈ (0,1) extends, for every t₀ > s and ε > 0, by finitely many maps f_v + b with b smooth and of C¹ size at most ε. The extended system has no exact overlaps on its attractor K ⊇ K', the dimension t of K satisfies s < t < min{s + ε, 1, t₀} and H^t(K) = 0, and the pressure vanishes at a point of (t₀, t₀ + ε). |
-| Corollary 1.3 | `Challenge.approximate_dimension` | For 0 < s < 1, t₀ > s and ε > 0 there is a finite system of smooth contractions without exact overlaps whose attractor has Hausdorff dimension in (s, s + ε) and whose pressure vanishes at a point of (t₀, t₀ + ε). |
-| Remark 1.6 | `Challenge.prescribed_dimension_drop` | For 0 < s < 1 and t₀ > s there is a finite system of smooth contractions without exact overlaps whose attractor has Hausdorff dimension s, zero s-dimensional Hausdorff measure, and pressure zero t₀. |
+**Theorem 1.2.** Let $\Phi'=\{f_1,\dots,f_N\}$ be an IFS of strict $C^{1+\alpha}$ contractions
+on $[0,1]$ with nowhere vanishing derivatives. Suppose that $\Phi'$ satisfies the strong separation
+condition and its attractor $K'$ has Hausdorff dimension $s\in(0,1)$. For every $t_0>s$ and
+$\varepsilon>0$, there is a finite self-conformal IFS $\Phi\supset\Phi'$ on $[0,1]$ with
+attractor $K$ and the following properties.
 
-Theorem 1.2 is proved as in the article: Lemma 2.1, the bump construction of Section 3.1 and
-Lemma 3.1 have their own Lean statements. The article cites Theorem 4.3 of Angelevska,
-Käenmäki and Troscheit for H^t(K) = 0. The library proves the statement used there for systems
-on the line, so no literature axiom is needed. Corollary 1.3 applies Theorem 1.2 to a linear
-Cantor set. Its Lean statement asserts smoothness and leaves the non-analyticity of the
-constructed example implicit.
+1. $K'\subset K$ and $\Phi$ has no exact overlaps on $K$.
+2. The Hausdorff dimension $t$ of $K$ satisfies $s<t<\min\{s+\varepsilon,1,t_0\}$ and
+   $\mathcal{H}^t(K)=0$.
+3. The zero of $P_\Phi$ lies in $(t_0,t_0+\varepsilon)$.
+4. The added maps are smooth perturbations of a single concatenation of maps of $\Phi'$.
 
-The article states Remark 1.6 without proof. The library proves it by adjoining smooth maps to
-the linear system x ↦ x/3 + 1/3 and tuning finitely many translation parameters of the new maps
-at every round.
+**Corollary 1.3.** Let $0<s<1$, $t_0>s$. For any $\varepsilon>0$ there exists a self-conformal
+IFS $\Phi$ of contractions on $[0,1]$ with no exact overlaps such that its attractor $K$ has
+dimension $\dim_{\mathrm H} K\in(s, s+\varepsilon)$ and the zero of $P_\Phi$ lies in
+$(t_0,t_0+\varepsilon)$. The maps can be taken of any smoothness at least $C^{1+\alpha}$ and up to
+$C^\infty$, but not analytic.
 
-The [statement correspondence](docs/correspondence.md) compares the article with the Lean
-formulations. The [proof roadmap](docs/roadmap.md) links each part of the arguments to its Lean
-declaration, and the [library layout](docs/design.md) lists the modules.
+**Remark 1.6.** Given $s\in(0,1)$ and $t_0>s$, one can construct a smooth self-conformal IFS
+with no exact overlaps whose attractor has Hausdorff dimension exactly $s$ and whose pressure
+vanishes at $t_0$.
 
-## Verification
+## Differences from the paper
 
-The pinned Lean and Mathlib version is `v4.35.0-rc2`. The existing shared dependencies are linked
-under `.lake/packages`. From this directory run
+The Lean statement of Theorem 1.2 makes the Hölder range $0<\alpha\leq 1$ explicit and bounds
+both the smooth perturbation and its first derivative by $\varepsilon$ on the whole line.
+Corollary 1.3 proves smoothness of every map in the IFS. The paper also describes the constructed
+example as non-analytic, a property omitted from the Lean conclusion.
+
+In Lemma 2.1 the pressure sum counts each added copy with its own label, even when the maps
+coincide, as required by the paper's lower bound. In Lemma 3.1 the Lean statement fixes the
+repeated word $v$ before asserting the existence of $L$. The proof gives an explicit $L$
+independent of $v$, as asserted in the paper.
+
+In the bump construction, Lean cancels common prefixes and can treat the pairs of words in
+any order. At step $n$ (in the paper's numbering) it bounds the $C^n$ increments by $e^{-n^2}$,
+where the paper uses $e^{-n^3}$. Both bounds give summable tails for every derivative order.
+The covering proof weights words by their number of new letters and obtains the same bound as
+the paper's count of blocks.
+
+## Statements and proofs
+
+[Challenge.lean](Challenge.lean) states the three results independently over Mathlib.
+[Solution.lean](Solution.lean) proves them from the [SmoothDimensionDrop](SmoothDimensionDrop/)
+library. No literature result is assumed as an axiom. The library proves the part of Falconer's
+implicit theorem used for positive Hausdorff measure and the implication of Angelevska,
+Käenmäki and Troscheit's Theorem 4.3 used for interval systems. Only the standard axioms
+`propext`, `Classical.choice` and `Quot.sound` are permitted.
+[Comparator configuration](comparator-config.json) · [Paper correspondence](paper-correspondence.yaml)
+
+The formalisation was developed with AI assistance.
+
+## Build and verification
+
+Lean and Mathlib are pinned to `v4.35.0-rc2`.
 
 ```sh
 lake build SmoothDimensionDrop Challenge Solution
 python3 -B scripts/check_module_headers.py
-python3 -B scripts/check_paper_correspondence.py
 python3 -B scripts/check_challenge_vocabulary.py
 python3 -B scripts/check_proofs.py
 ```
 
-The last command rejects any transitive use of `sorryAx`. The development report is available
-with `--allow-incomplete`. The local kernel comparison is `./comparator-audit.sh --local-unsandboxed`.
-The only permitted axioms are `propext`, `Classical.choice` and `Quot.sound`.
+The three `sorry` warnings in `Challenge.lean` mark the statements supplied to Comparator.
+On Linux, `./comparator-audit.sh` compares them with the proofs in `Solution.lean`.
+On macOS the local command is
+`./comparator-audit.sh --local-unsandboxed`.
+
+With `smooth_dimension_drop.tex` in the parent directory, `python3 -B scripts/check_paper_correspondence.py`
+checks the manuscript fingerprint and the correspondence with the Lean declarations.

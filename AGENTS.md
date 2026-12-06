@@ -1,7 +1,7 @@
 # Lean working guide
 
-This project formalises `../smooth_dimension_drop.tex`. Read `README.md`,
-`paper-correspondence.yaml`, `docs/design.md` and `docs/roadmap.md` before extending it.
+This project formalises `../smooth_dimension_drop.tex`. Read `README.md` and
+`paper-correspondence.yaml` before extending it.
 
 - The project is a separate local Git repository. Do not commit, push or publish
   unless requested.
@@ -30,8 +30,7 @@ This project formalises `../smooth_dimension_drop.tex`. Read `README.md`,
   place of a cited theorem.
 - Keep unfinished work visible. A successful Lean build with `sorry` is not a
   completed proof. Do not weaken the headline statement to hide dependencies.
-- The modules listed in `docs/design.md` share their interfaces with their callers.
-  Change one only together with every module that uses it.
+- When changing a library module's interface, update its callers together with it.
 - Helper declarations of a module live in a namespace of that module, for example
   `SmoothDimensionDrop.Covers`, so that modules do not clash when imported together.
 - The supports `U n` of Section 3 are indexed from zero: `U n` is the set `U_{n+1}` of the
