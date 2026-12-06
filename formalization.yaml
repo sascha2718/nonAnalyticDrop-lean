@@ -8,8 +8,10 @@
     "authorship_and_license": "Not assigned by this scaffold."
   },
   "source": {
+    "manuscript_ref": "saved/arxiv-v1",
+    "manuscript_commit": "d676b2fd08c564efa363cb18cab3bda65a5bab74",
     "files": {
-      "../smooth_dimension_drop.tex": "4be64b6e460c49242434407b6f45f772da011115db2762b1a4cebca39bb244e0"
+      "../smooth_dimension_drop.tex": "97f3d3d11d143b88961883bf7297b075b66ac98d5177ed6ab96d1f4a6039a95e"
     }
   },
   "status": {
@@ -37,10 +39,10 @@
     "ActiveResearch/SoleAuthor/AffineBoxDimension/lean (box dimension vocabulary)"
   ],
   "review": {
-    "mathematical_correspondence": "Theorem 1.2, Corollary 1.3, Lemma 2.1 and Lemma 3.1 have Lean statements, and the proof of Theorem 1.2 follows Sections 2 and 3. The positive-measure theorem cited there is proved in the library for systems on the line. The prescribed dimensions of Remark 1.5 are proved by adjoining smooth maps to a one-map linear system. See docs/correspondence.md.",
+    "mathematical_correspondence": "Theorem 1.2 follows Sections 2 and 3, including Lemmas 2.1 and 3.1. The library proves the positive-measure implication used there for systems on the line. The Lean statement of Corollary 1.3 asserts smoothness and omits an explicit non-analyticity conclusion. The prescribed dimensions of Remark 1.6 are proved by adjoining smooth maps to a one-map linear system. See docs/correspondence.md.",
     "publication": "Local working project; not submitted or published.",
     "verification": {
-      "date": "2026-12-04",
+      "date": "2026-12-06",
       "strict_axiom_audit": "passed",
       "local_comparator": "passed",
       "local_comparator_mode": "unsandboxed on macOS",

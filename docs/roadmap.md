@@ -2,7 +2,7 @@
 
 The independent statements are `Challenge.dimension_drop_extension` (Theorem 1.2),
 `Challenge.approximate_dimension` (Corollary 1.3) and `Challenge.prescribed_dimension_drop`
-(Remark 1.5). The library versions are in `SmoothDimensionDrop.Main`.
+(Remark 1.6). The library versions are in `SmoothDimensionDrop.Main`.
 
 ## Theorem 1.2
 
@@ -17,7 +17,7 @@ the article.
 | The neighbourhood `V`, the bounds (3.1), the constant `δ₀` | `BumpStepUniform.exists_setup` | Below a threshold every admissible perturbation of the copies gives regular branches, and the extended maps are injective contractions with uniform constants. |
 | One step of Section 3.1 | `Bumps.StepProperty`, proved in `BumpStepCore.step` | A bump supported in a short interval separates a given pair of words at a point of `K'` and excludes short returns to its support. The separation persists under small changes. |
 | The induction and the limit, (3.2) | `Bumps.exists_limit` | Smooth limiting perturbations with supports `U_n`, without short returns, separating every pair of distinct words on `K'`. |
-| Lemma 3.1, (3.3) | `SparseCover.hausdorffMeasure_eq_zero` | `H^q(K) = 0` for a suitable `L`, from the covering by cylinders with few new letters. |
+| Lemma 3.1, (3.3)–(3.5) | `SparseCover.hausdorffMeasure_eq_zero` | `H^q(K) = 0` for a suitable `L`, from the covering by cylinders with few new letters and images of the small supports. |
 | Angelevska, Käenmäki and Troscheit, Theorem 4.3 | `PositiveMeasure.hausdorffMeasure_eq_zero` | Positive pressure at `t = dim_H K < 1` and no exact overlaps give `H^t(K) = 0`. |
 
 The positive-measure theorem has three parts.

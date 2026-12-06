@@ -1,7 +1,7 @@
 {
   "version": 3,
   "manuscript_files": {
-    "../smooth_dimension_drop.tex": "4be64b6e460c49242434407b6f45f772da011115db2762b1a4cebca39bb244e0"
+    "../smooth_dimension_drop.tex": "97f3d3d11d143b88961883bf7297b075b66ac98d5177ed6ab96d1f4a6039a95e"
   },
   "entries": [
     {
@@ -35,6 +35,7 @@
       "lean": "Challenge.approximate_dimension",
       "library": "SmoothDimensionDrop.approximate_dimension",
       "status": "proved",
+      "scope": "The declaration asserts smoothness on the interval and omits an explicit non-analyticity conclusion.",
       "components": [
         "Reindex",
         "ApproximateDimension"
@@ -71,7 +72,7 @@
   ],
   "unnumbered_headlines": [
     {
-      "source": "Remark 1.5 of the Introduction: an attractor of Hausdorff dimension s with pressure zero t_0, for s in (0,1) and t_0 > s",
+      "source": "Remark 1.6 of the Introduction: an attractor of Hausdorff dimension s with pressure zero t_0, for s in (0,1) and t_0 > s",
       "lean": "Challenge.prescribed_dimension_drop",
       "library": "SmoothDimensionDrop.prescribed_dimension_drop",
       "status": "proved"
