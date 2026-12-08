@@ -1,58 +1,121 @@
-{
-  "version": "project-local-1",
-  "project": {
-    "name": "Smooth dimension drop",
-    "created": "2026-11-19",
-    "requested_by": "Sascha Troscheit",
-    "assistance": "The formalisation was developed with AI assistance.",
-    "authorship_and_license": "Sascha Troscheit. The sources use the Apache License 2.0, see LICENSE. Citation details are in CITATION.cff."
-  },
-  "source": {
-    "arxiv": "2612.09661v1",
-    "url": "https://arxiv.org/abs/2612.09661v1",
-    "manuscript_ref": "saved/arxiv-v1",
-    "manuscript_commit": "d676b2fd08c564efa363cb18cab3bda65a5bab74",
-    "files": {
-      "../smooth_dimension_drop.tex": "97f3d3d11d143b88961883bf7297b075b66ac98d5177ed6ab96d1f4a6039a95e"
-    }
-  },
-  "status": {
-    "stage": "verified",
-    "headline_proofs_complete": true,
-    "headlines": [
-      "SmoothDimensionDrop.dimension_drop_extension",
-      "SmoothDimensionDrop.approximate_dimension",
-      "SmoothDimensionDrop.prescribed_dimension_drop"
-    ],
-    "intentional_challenge_sorry_count": 3,
-    "external_literature_axioms": [],
-    "solution_has_transitive_sorry_dependencies": false,
-    "further_checked_theorems": [
-      "SmoothDimensionDrop.RepeatedWordPressure.repeated_word_pressure",
-      "SmoothDimensionDrop.SparseCover.hausdorffMeasure_eq_zero",
-      "SmoothDimensionDrop.PositiveMeasure.hausdorffMeasure_eq_zero"
-    ]
-  },
-  "toolchain": "leanprover/lean4:v4.35.0-rc2",
-  "mathlib_revision": "065356127b1dc0016f66b7283ce0ce2c4055aa55",
-  "reference_projects": [
-    "ActiveResearch/SoleAuthor/CRT/lean (CRTQSRigidity)",
-    "ActiveResearch/SoleAuthor/BrownianImages/lean",
-    "ActiveResearch/SoleAuthor/AffineBoxDimension/lean (box dimension vocabulary)"
-  ],
-  "review": {
-    "mathematical_correspondence": "Theorem 1.2 follows Sections 2 and 3, including Lemmas 2.1 and 3.1. The library proves the positive-measure implication used there for systems on the line. The Lean statement of Corollary 1.3 asserts smoothness and omits an explicit non-analyticity conclusion. The prescribed dimensions of Remark 1.6 are proved by adjoining smooth maps to a one-map linear system. See paper-correspondence.yaml.",
-    "publication": "The paper is arXiv:2612.09661v1, submitted on 6 December 2026. The Lean development is public at https://github.com/sascha2718/nonAnalyticDrop-lean.",
-    "verification": {
-      "date": "2026-12-06",
-      "strict_axiom_audit": "passed",
-      "local_comparator": "passed",
-      "local_comparator_mode": "unsandboxed on macOS",
-      "accepted_by": [
-        "Lean default kernel",
-        "nanoda",
-        "con-ron"
-      ]
-    }
-  }
-}
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Arbitrary dimension drop of self-conformal attractors on the line"
+  description: >-
+    Lean 4 formalisation of the main results of "Arbitrary dimension drop of self-conformal
+    attractors on the line" (Sascha Troscheit, arXiv:2612.09661v1), which constructs
+    self-conformal attractors on the line whose Hausdorff dimension is strictly smaller than the
+    zero of the pressure although the system has no exact overlaps. Let a finite system of
+    C^(1+α) contractions of [0,1] with nowhere vanishing derivatives satisfy the strong
+    separation condition, and let its attractor K' have Hausdorff dimension s in (0,1). For
+    every t_0 > s and ε > 0, finitely many maps can be adjoined so that the extended system has
+    an attractor K containing K' and no exact overlaps on K, the Hausdorff dimension t of K
+    satisfies s < t < min{s + ε, 1, t_0} with zero t-dimensional Hausdorff measure, and the
+    pressure vanishes at a point of (t_0, t_0 + ε). Every adjoined map is a smooth perturbation
+    of a single composition of maps of the original system. Consequently, for all 0 < s < 1,
+    t_0 > s and ε > 0 there is a smooth system with no exact overlaps whose attractor has
+    Hausdorff dimension in (s, s + ε) and whose pressure vanishes in (t_0, t_0 + ε). A further
+    construction gives a smooth system with no exact overlaps whose attractor has Hausdorff
+    dimension exactly s and whose pressure vanishes exactly at t_0. The parts of Falconer's
+    implicit theorem and of the positive-measure theorem of Angelevska, Käenmäki and Troscheit
+    used in the proof are proved in the library for systems on the line. The three headline
+    results are stated over Mathlib alone and audited with Comparator.
+  authors: ["Sascha Troscheit"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["Sascha Troscheit"]
+classification:
+  arxiv: ["math.DS", "math.CA"]
+  msc2020: ["28A80", "37C45", "37E05"]
+sources:
+  - title: "Arbitrary dimension drop of self-conformal attractors on the line"
+    authors: ["Sascha Troscheit"]
+    id: "https://arxiv.org/abs/2612.09661v1"
+    type: "paper"
+    location: "Theorem 1.2, Corollary 1.3 and Remark 1.6, with Lemmas 2.1 and 3.1"
+    relationship: "formalizes"
+    author_endorsement: "participated"
+    note: "Source revision, fingerprint and statement mapping: paper-correspondence.yaml."
+  - title: "Self-conformal sets with positive Hausdorff measure"
+    authors: ["Jasmina Angelevska", "Antti Käenmäki", "Sascha Troscheit"]
+    id: "https://doi.org/10.1112/blms.12320"
+    type: "paper"
+    location: "Bull. Lond. Math. Soc. 52 (2020), 200–223, Theorem 4.3"
+    relationship: "background"
+    note: "Cited in the proof of Theorem 1.2. The library proves the implication used there for systems on the line: SmoothDimensionDrop.PositiveMeasure.hausdorffMeasure_eq_zero."
+  - title: "Dimensions and measures of quasi self-similar sets"
+    authors: ["Kenneth J. Falconer"]
+    id: "https://doi.org/10.1090/S0002-9939-1989-0969315-8"
+    type: "paper"
+    location: "Proc. Amer. Math. Soc. 106 (1989), 543–554, implicit theorem"
+    relationship: "background"
+    note: "Cited in the proof of Theorem 1.2. The library proves the part used for positive Hausdorff measure under strong separation: SmoothDimensionDrop.StrongSep.hausdorffMeasure_ne_zero."
+status:
+  scope: "Theorem 1.2, Corollary 1.3 and the construction stated in Remark 1.6 of arXiv:2612.09661v1, with Lemmas 2.1 and 3.1. Counts exclude the three intentional Challenge holes."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "Challenge.dimension_drop_extension"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator-config.json"
+      literature_dependencies: []
+    - declaration: "Challenge.approximate_dimension"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator-config.json"
+      literature_dependencies: []
+    - declaration: "Challenge.prescribed_dimension_drop"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator-config.json"
+      literature_dependencies: []
+automation:
+  methods:
+    - method: "agent"
+      models: ["Claude Fable 5.2 (Anthropic)", "Claude Opus 5.5 (Anthropic)"]
+      framework: "Claude Code"
+      tool_setup: "Lean proof development. Fable 5.2 coordinated Opus 5.5 agents."
+    - method: "agent"
+      models: ["gpt-6.2-astra (OpenAI)"]
+      framework: "Codex"
+      tool_setup: "Statement review against arXiv v1 and submission preparation."
+    - method: "manual"
+      tool_setup: "Mathematical arguments and author review."
+  spend_usd: "not tracked"
+  notes: "LLMs wrote the Lean code under the direction of the author; see the AI statement of the paper."
+fidelity:
+  divergences: "Theorem 1.2 makes the range 0 < α ≤ 1 explicit and bounds the smooth perturbation and its first derivative by ε on the whole line. Corollary 1.3 asserts smoothness of every map and omits the non-analyticity conclusion. Remark 1.6 is stated in the paper without proof; the Lean proof adjoins smooth maps to the linear map x ↦ x/3 + 1/3 and also gives zero s-dimensional Hausdorff measure. Proof differences: README.md."
+review:
+  status: "self-assessed"
+  notes: "The author checked Challenge.lean by hand against the paper and ran Comparator. A Codex agent (gpt-6.2-astra) checked the alignment of the Lean statements with arXiv v1."
+alignment:
+  namespace: "SmoothDimensionDrop"
+  statements:
+    - source: "Theorem 1.2"
+      lean: "Challenge.dimension_drop_extension"
+      module: "Challenge"
+      status: "proved"
+    - source: "Corollary 1.3"
+      lean: "Challenge.approximate_dimension"
+      module: "Challenge"
+      status: "proved"
+      note: "Asserts smoothness of every map and omits the non-analyticity conclusion."
+    - source: "Remark 1.6"
+      lean: "Challenge.prescribed_dimension_drop"
+      module: "Challenge"
+      status: "proved"
+      note: "Stated in the paper without proof."
+    - source: "Lemma 2.1"
+      lean: "SmoothDimensionDrop.RepeatedWordPressure.repeated_word_pressure"
+      module: "SmoothDimensionDrop.RepeatedWordPressure"
+      status: "proved"
+    - source: "Lemma 3.1"
+      lean: "SmoothDimensionDrop.SparseCover.hausdorffMeasure_eq_zero"
+      module: "SmoothDimensionDrop.SparseCover"
+      status: "proved"
+acknowledgements: "Lean, Mathlib and Comparator."
