@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this formalisation, please cite the paper and this repository."
+title: "Lean formalisation of: Arbitrary dimension drop of self-conformal attractors on the line"
+authors:
+  - family-names: Troscheit
+    given-names: Sascha
+    affiliation: Uppsala University
+repository-code: "https://github.com/sascha2718/nonAnalyticDrop-lean"
+license: Apache-2.0
+date-released: "2026-12-06"
+preferred-citation:
+  type: article
+  title: "Arbitrary dimension drop of self-conformal attractors on the line"
+  authors:
+    - family-names: Troscheit
+      given-names: Sascha
+  year: 2026
+  doi: "10.48550/arXiv.2612.09661"
+  url: "https://arxiv.org/abs/2612.09661v1"

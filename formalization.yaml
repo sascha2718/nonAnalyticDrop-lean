@@ -5,9 +5,11 @@
     "created": "2026-11-19",
     "requested_by": "Sascha Troscheit",
     "assistance": "The formalisation was developed with AI assistance.",
-    "authorship_and_license": "Not assigned by this scaffold."
+    "authorship_and_license": "Sascha Troscheit. The sources use the Apache License 2.0, see LICENSE. Citation details are in CITATION.cff."
   },
   "source": {
+    "arxiv": "2612.09661v1",
+    "url": "https://arxiv.org/abs/2612.09661v1",
     "manuscript_ref": "saved/arxiv-v1",
     "manuscript_commit": "d676b2fd08c564efa363cb18cab3bda65a5bab74",
     "files": {
@@ -40,7 +42,7 @@
   ],
   "review": {
     "mathematical_correspondence": "Theorem 1.2 follows Sections 2 and 3, including Lemmas 2.1 and 3.1. The library proves the positive-measure implication used there for systems on the line. The Lean statement of Corollary 1.3 asserts smoothness and omits an explicit non-analyticity conclusion. The prescribed dimensions of Remark 1.6 are proved by adjoining smooth maps to a one-map linear system. See paper-correspondence.yaml.",
-    "publication": "Local working project; not submitted or published.",
+    "publication": "The paper is arXiv:2612.09661v1, submitted on 6 December 2026. The Lean development is public at https://github.com/sascha2718/nonAnalyticDrop-lean.",
     "verification": {
       "date": "2026-12-06",
       "strict_axiom_audit": "passed",

@@ -1,5 +1,6 @@
 {
   "version": 3,
+  "arxiv": "2612.09661v1",
   "manuscript_files": {
     "../smooth_dimension_drop.tex": "97f3d3d11d143b88961883bf7297b075b66ac98d5177ed6ab96d1f4a6039a95e"
   },
@@ -80,7 +81,7 @@
   ],
   "cited_results_proved_in_library": [
     {
-      "citation": "Angelevska, Käenmäki and Troscheit, Self-conformal sets with positive Hausdorff measure, Theorem 4.3, for systems on the line",
+      "citation": "J. Angelevska, A. Käenmäki and S. Troscheit, Self-conformal sets with positive Hausdorff measure, Bull. Lond. Math. Soc. 52 (2020), 200–223, doi:10.1112/blms.12320, Theorem 4.3, for systems on the line",
       "used_in": "thm:main",
       "lean": "SmoothDimensionDrop.PositiveMeasure.hausdorffMeasure_eq_zero",
       "components": [
@@ -103,7 +104,7 @@
       "status": "proved"
     },
     {
-      "citation": "Positive Hausdorff measure in the dimension and vanishing pressure at the dimension under strong separation",
+      "citation": "Positive Hausdorff measure in the dimension under strong separation, by the implicit theorem of K. J. Falconer, Dimensions and measures of quasi self-similar sets, Proc. Amer. Math. Soc. 106 (1989), 543–554, doi:10.1090/S0002-9939-1989-0969315-8, and vanishing pressure at the dimension",
       "used_in": "thm:main",
       "lean": "SmoothDimensionDrop.StrongSep.hausdorffMeasure_ne_zero",
       "components": [

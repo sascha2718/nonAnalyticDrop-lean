@@ -1,7 +1,7 @@
 # Arbitrary dimension drop of self-conformal attractors on the line
 
-Lean 4 formalisation of *Arbitrary dimension drop of self-conformal attractors on the line* by Sascha Troscheit.
-Numbering follows arXiv v1.
+Lean 4 formalisation of *Arbitrary dimension drop of self-conformal attractors on the line* by Sascha Troscheit,
+[arXiv:2612.09661v1](https://arxiv.org/abs/2612.09661v1). Numbering follows arXiv v1.
 
 ## Formalised results
 
